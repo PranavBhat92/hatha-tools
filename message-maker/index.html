@@ -477,7 +477,13 @@ function render(){
       for(const i of IMGS)opt(i.id,`<img src="${i.url}" alt="">`,i.file.name||'Image');
     }else pk.hidden=true;
     d.querySelector('.bubble').innerHTML=(img?`<img src="${img.url}" alt="">`:'')+wa(text);
-    d.querySelector('a').href='https://wa.me/'+(TO?TO.num:'')+'?text='+encodeURIComponent(text);
+    const wb=d.querySelector('a');wb.href='https://wa.me/'+(TO?TO.num:'')+'?text='+encodeURIComponent(text);
+    if(TO&&img){
+      const h=document.createElement('p');h.className='small';
+      h.textContent='WhatsApp copies the image first: in the chat, long-press the message box and paste to add it. Share copies the number.';
+      d.querySelector('.acts').after(h);
+      wb.onclick=e=>{e.preventDefault();openWithImage(wb.href,img,wb)};
+    }
     const sb=d.querySelector('.share');
     if(!navigator.share)sb.hidden=true;else sb.onclick=()=>share(text,img,sb);
     const b=d.querySelector('.copy');b.onclick=()=>copy(text,b);
@@ -485,7 +491,25 @@ function render(){
   }
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.view));
 }
+/* WhatsApp button with a recipient and an image: copy the image (as PNG, the only image type
+   browsers can put on the clipboard), then open the chat. The chat opens even if copying fails. */
+function pngBlob(file){
+  if(file.type==='image/png')return Promise.resolve(file);
+  return createImageBitmap(file).then(bm=>{const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
+    c.getContext('2d').drawImage(bm,0,0);return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('png')),'image/png'))});
+}
+async function openWithImage(href,img,btn){
+  let ok=false;
+  try{if(navigator.clipboard&&window.ClipboardItem){
+    await Promise.race([navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob(img.file)})]),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),4000))]);ok=true}}catch(e){}
+  btn.textContent=ok?'Image copied ✓':'Image not copied';setTimeout(()=>btn.textContent='WhatsApp',2500);
+  window.open(href,'_blank','noopener');
+}
 async function share(text,img,btn){
+  /* With a recipient from the link, also put their number on the clipboard (to paste into WhatsApp's search).
+     Started before share() so both run on the same tap; sharing itself is unchanged. */
+  if(TO&&navigator.clipboard)navigator.clipboard.writeText(TO.num.replace(/^91(?=\d{10}$)/,'')).catch(()=>{});
   const data={text};
   if(img){const f=[img.file];
     if(navigator.canShare&&!navigator.canShare({files:f})){alert('This browser cannot share images. The text will be shared without the image.')}
