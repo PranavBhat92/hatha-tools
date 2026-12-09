@@ -54,6 +54,9 @@ details[open] summary{margin-bottom:12px}
 .imgpick .thumb[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .bubble img{display:block;max-width:100%;max-height:320px;border-radius:6px;margin-bottom:8px}
 .acts{flex-wrap:wrap}
+.to{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.to p{margin:0;flex:1;font-size:15px}
+.to button{padding:6px 10px;font-size:14px}
 </style>
 </head><body>
 <div class="wrap">
@@ -151,6 +154,7 @@ details[open] summary{margin-bottom:12px}
   </div>
 
   <div class="msgs">
+    <div id="to" class="to" hidden><p>WhatsApp button sends to <b id="toWho"></b></p><button id="toClear" type="button">Clear</button></div>
     <div class="tabs" role="group" aria-label="Message language">
       <button type="button" data-lang="en">English</button>
       <button type="button" data-lang="kn">ಕನ್ನಡ</button>
@@ -351,6 +355,18 @@ const EMOJIS=['🌿','🌞','🌸','🪷','🧘','🔥','🌺','✨','🕉️','
 const PFIELDS=['name','nameKn','emoji','headline','headlineKn','kind','fee','feeNote'];
 
 const $=id=>document.getElementById(id);
+
+/* ---------- recipient from the link: #to=9876543210&name=Raj (kept in memory only, never saved) ---------- */
+let TO=null;/* {num,name} */
+function readTo(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  let n=(h.get('to')||'').replace(/\D/g,'');
+  if(n.length===11&&n[0]==='0')n=n.slice(1);
+  if(n.length===10)n='91'+n;
+  TO=n.length>=11&&n.length<=15?{num:n,name:(h.get('name')||'').trim()}:null;
+  $('to').hidden=!TO;
+  if(TO){const pretty='+'+TO.num;$('toWho').textContent=TO.name?`${TO.name} (${pretty})`:pretty}
+}
 const S={progs:structuredClone(PROGRAMS),cur:0,ev:{...EVENT},set:{...SETTINGS},view:'en',pick:{}};
 
 function load(){try{const s=JSON.parse(localStorage.getItem('message-maker')||'{}');
@@ -461,7 +477,7 @@ function render(){
       for(const i of IMGS)opt(i.id,`<img src="${i.url}" alt="">`,i.file.name||'Image');
     }else pk.hidden=true;
     d.querySelector('.bubble').innerHTML=(img?`<img src="${img.url}" alt="">`:'')+wa(text);
-    d.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(text);
+    d.querySelector('a').href='https://wa.me/'+(TO?TO.num:'')+'?text='+encodeURIComponent(text);
     const sb=d.querySelector('.share');
     if(!navigator.share)sb.hidden=true;else sb.onclick=()=>share(text,img,sb);
     const b=d.querySelector('.copy');b.onclick=()=>copy(text,b);
@@ -527,6 +543,9 @@ function init(){
   $('resetSettings').onclick=()=>{S.set={...SETTINGS};fillSettings();update()};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.view=b.dataset.lang;update()});
   $('imgAdd').onchange=e=>{addImages([...e.target.files]);e.target.value=''};
+  $('toClear').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);readTo();render()};
+  addEventListener('hashchange',()=>{readTo();render()});
+  readTo();
   fillProg();fillEvent();fillSettings();render();loadImages();
 }
 init();
