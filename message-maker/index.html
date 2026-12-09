@@ -151,6 +151,28 @@ details[open] summary{margin-bottom:12px}
         </div>
       </details>
     </div>
+
+    <div class="card">
+      <details>
+        <summary>Sheet formula (Message column)</summary>
+        <div style="display:grid;gap:12px">
+          <p class="small">Adds a "Message" link per person that opens this tool ready to send to them.</p>
+          <label>Sheet
+            <select id="fx_kind">
+              <option value="form">Form responses sheet (paste in row 1 of an empty column)</option>
+              <option value="row">Tracker / table (paste in row 2, then fill down)</option>
+            </select>
+          </label>
+          <div class="row">
+            <label>Name column <input id="fx_name" type="text" maxlength="3" autocapitalize="characters"></label>
+            <label>Contact number column <input id="fx_num" type="text" maxlength="3" autocapitalize="characters"></label>
+          </div>
+          <label>WhatsApp number column (optional, used when filled in) <input id="fx_wa" type="text" maxlength="3" autocapitalize="characters"></label>
+          <textarea id="fx_out" readonly rows="4" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px"></textarea>
+          <button id="fx_copy" type="button" class="primary">Copy formula</button>
+        </div>
+      </details>
+    </div>
   </div>
 
   <div class="msgs">
@@ -367,14 +389,17 @@ function readTo(){
   $('to').hidden=!TO;
   if(TO){const pretty='+'+TO.num;$('toWho').textContent=TO.name?`${TO.name} (${pretty})`:pretty}
 }
-const S={progs:structuredClone(PROGRAMS),cur:0,ev:{...EVENT},set:{...SETTINGS},view:'en',pick:{}};
+const FX={kind:'form',name:'B',num:'D',wa:'E'};
+const SITE='https://pranavbhat92.github.io/hatha-tools/message-maker/';
+const S={progs:structuredClone(PROGRAMS),cur:0,ev:{...EVENT},set:{...SETTINGS},view:'en',pick:{},fx:{...FX}};
 
 function load(){try{const s=JSON.parse(localStorage.getItem('message-maker')||'{}');
   if(Array.isArray(s.progs)&&s.progs.length)S.progs=s.progs;
   if(Number.isInteger(s.cur)&&s.cur<S.progs.length)S.cur=s.cur;
   if(s.ev)Object.assign(S.ev,s.ev);if(s.set)Object.assign(S.set,s.set);
   if(['en','kn','all'].includes(s.view))S.view=s.view;
-  if(s.pick&&typeof s.pick==='object')S.pick=s.pick;}catch(e){}}
+  if(s.pick&&typeof s.pick==='object')S.pick=s.pick;
+  if(s.fx&&typeof s.fx==='object')Object.assign(S.fx,s.fx);}catch(e){}}
 function save(){try{localStorage.setItem('message-maker',JSON.stringify(S))}catch(e){}}
 
 /* ---------- images (IndexedDB, stays in this browser) ---------- */
@@ -517,12 +542,12 @@ async function share(text,img,btn){
   try{await navigator.share(data)}catch(e){
     if(e.name!=='AbortError'){btn.textContent='Share failed';setTimeout(()=>btn.textContent='Share',1500)}}
 }
-async function copy(text,btn){
+async function copy(text,btn,label='Copy text'){
   let ok=false;
   try{await navigator.clipboard.writeText(text);ok=true}catch(e){
     const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
     document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove();}
-  btn.textContent=ok?'Copied ✓':'Copy failed';setTimeout(()=>btn.textContent='Copy text',1500);
+  btn.textContent=ok?'Copied ✓':'Copy failed';setTimeout(()=>btn.textContent=label,1500);
 }
 
 /* ---------- form ---------- */
@@ -540,6 +565,19 @@ function fillEvent(){
 }
 function fillSettings(){for(const k of Object.keys(SETTINGS))$('s_'+k).value=S.set[k]}
 function update(){save();render()}
+
+/* ---------- sheet formula for a "Message" column ---------- */
+const col=v=>(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);
+function formula(){
+  const {kind}=S.fx,n=col(S.fx.name)||'B',p=col(S.fx.num)||'D',w=col(S.fx.wa);
+  if(kind==='row'){
+    const num=w?`IF(${w}2="",${p}2,${w}2)`:`${p}2`;
+    return `=HYPERLINK("${SITE}#to=" & ${num} & "&name=" & ENCODEURL(${n}2), "Message")`;
+  }
+  const num=w?`IF(${w}2:${w}="",${p}2:${p},${w}2:${w})`:`${p}2:${p}`;
+  return `={"Message"; ARRAYFORMULA(IF(${n}2:${n}="",,HYPERLINK("${SITE}#to=" & ${num} & "&name=" & ENCODEURL(${n}2:${n}), "Message")))}`;
+}
+function fillFx(){$('fx_kind').value=S.fx.kind;for(const k of['name','num','wa'])$('fx_'+k).value=S.fx[k];$('fx_out').value=formula()}
 
 function init(){
   load();
@@ -566,11 +604,15 @@ function init(){
   for(const k of Object.keys(SETTINGS))$('s_'+k).addEventListener('input',e=>{S.set[k]=e.target.value;update()});
   $('resetSettings').onclick=()=>{S.set={...SETTINGS};fillSettings();update()};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.view=b.dataset.lang;update()});
+  $('fx_kind').onchange=e=>{S.fx.kind=e.target.value;
+    Object.assign(S.fx,e.target.value==='row'?{name:'B',num:'C',wa:''}:{name:'B',num:'D',wa:'E'});fillFx();save()};
+  for(const k of['name','num','wa'])$('fx_'+k).addEventListener('input',e=>{S.fx[k]=col(e.target.value);$('fx_out').value=formula();save()});
+  $('fx_copy').onclick=e=>copy(formula(),e.target,'Copy formula');
   $('imgAdd').onchange=e=>{addImages([...e.target.files]);e.target.value=''};
   $('toClear').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);readTo();render()};
   addEventListener('hashchange',()=>{readTo();render()});
   readTo();
-  fillProg();fillEvent();fillSettings();render();loadImages();
+  fillProg();fillEvent();fillSettings();fillFx();render();loadImages();
 }
 init();
 </script>
