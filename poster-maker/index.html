@@ -37,6 +37,12 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15p
 details[open] summary{margin-bottom:12px}
 .small{font-size:13px;color:var(--muted)}
 [hidden]{display:none!important}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumbs:empty{display:none}
+.thumb{position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--bg);padding:0;flex:none;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .x{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:24px;padding:0}
+.thumb[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 </style>
 </head><body>
 <div class="wrap">
@@ -54,8 +60,14 @@ details[open] summary{margin-bottom:12px}
     </div>
 
     <div class="card">
+      <h2>Images</h2>
+      <p class="small" style="margin:0">Saved only on this phone/browser. Tap one to use it as the poster photo.</p>
+      <div class="thumbs" id="imgList"></div>
+      <label class="btn file">+ Add images<input id="imgAdd" type="file" accept="image/*" multiple></label>
+    </div>
+
+    <div class="card">
       <h2>Photo</h2>
-      <label class="btn file">Choose photo<input id="file" type="file" accept="image/*"></label>
       <label>Zoom <input id="zoom" type="range" min="80" max="250" value="100"></label>
       <label>Move up / down <input id="py" type="range" min="0" max="100" value="50"></label>
       <label>Move left / right <input id="px" type="range" min="0" max="100" value="50"></label>
@@ -96,12 +108,13 @@ const H1=78,TAGW=360,TAGTOP=62;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const S={...structuredClone(DEF),zoom:100,px:50,py:50};
-let photo=null,tag=null,ready=false;
+let photo=null,tag=null,ready=false,sample=null;
 
 function load(){try{const s=JSON.parse(localStorage.getItem('poster-maker')||'{}');
   for(const k of['who','num','venue'])if(typeof s[k]==='string')S[k]=s[k];
-  if(Array.isArray(s.progs)&&s.progs.length)S.progs=s.progs.slice(0,MAXP);}catch(e){}}
-function save(){try{localStorage.setItem('poster-maker',JSON.stringify({who:S.who,num:S.num,venue:S.venue,progs:S.progs}))}catch(e){}}
+  if(Array.isArray(s.progs)&&s.progs.length)S.progs=s.progs.slice(0,MAXP);
+  if(typeof s.pick==='string')S.pick=s.pick;}catch(e){}}
+function save(){try{localStorage.setItem('poster-maker',JSON.stringify({who:S.who,num:S.num,venue:S.venue,progs:S.progs,pick:S.pick||''}))}catch(e){}}
 
 function b64buf(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
 function img(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
@@ -110,7 +123,8 @@ async function init(){
   load();
   const specs=[['r','400','normal'],['i','400','italic'],['b','700','normal'],['bi','700','italic']];
   await Promise.all(specs.map(async([k,w,st])=>{const f=new FontFace('MW',b64buf(FONTS[k]),{weight:w,style:st});await f.load();document.fonts.add(f)}));
-  [tag,photo]=await Promise.all([img('data:image/png;base64,'+TAG),img('data:image/jpeg;base64,'+SAMPLE)]);
+  [tag,sample]=await Promise.all([img('data:image/png;base64,'+TAG),img('data:image/jpeg;base64,'+SAMPLE)]);
+  photo=sample;await loadImages();
   ready=true;buildForm();draw();
 }
 
@@ -134,8 +148,54 @@ function buildForm(){
 $('addProg').onclick=()=>{if(S.progs.length<MAXP){S.progs.push({name:'',dates:'',time:''});save();buildForm();draw()}};
 $('resetContact').onclick=()=>{S.who=DEF.who;S.num=DEF.num;S.venue=DEF.venue;save();buildForm();draw()};
 $('resetPhoto').onclick=()=>{S.zoom=100;S.px=50;S.py=50;buildForm();draw()};
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{photo=await img(URL.createObjectURL(f));S.zoom=100;S.px=50;S.py=50;buildForm();draw()}catch(err){alert('Could not open that photo. Try a JPG or PNG.')}};
+$('imgAdd').onchange=e=>{addImages([...e.target.files]);e.target.value=''};
+
+/* ---------- images (IndexedDB, stays in this browser; same approach as Message Maker) ---------- */
+let IMGS=[];/* {id,file,url} in the order added */
+const idb=new Promise((res,rej)=>{try{const r=indexedDB.open('poster-maker',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('images',{keyPath:'id'});
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=async(mode,fn)=>{const db=await idb;return new Promise((res,rej)=>{
+  const t=db.transaction('images',mode),out=fn(t.objectStore('images'));
+  t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)})};
+async function loadImages(){
+  try{const rows=await tx('readonly',st=>st.getAll());
+    rows.sort((a,b)=>a.added-b.added);
+    IMGS=rows.map(r=>({id:r.id,file:new File([r.blob],r.name||'image.jpg',{type:r.blob.type||'image/jpeg'}),url:URL.createObjectURL(r.blob)}));
+  }catch(e){IMGS=[]}
+  const p=IMGS.find(i=>i.id===S.pick);
+  if(p){try{photo=await img(p.url)}catch(e){S.pick=''}}else S.pick='';
+  fillImages();
+}
+async function addImages(files){
+  let failed=0,first=null;
+  for(const f of files){if(!f.type.startsWith('image/'))continue;
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    try{await tx('readwrite',st=>st.put({id,name:f.name,blob:f,added:Date.now()}))}catch(e){failed++}
+    const i={id,file:f,url:URL.createObjectURL(f)};IMGS.push(i);if(!first)first=i;}
+  if(failed)alert('Could not save the image(s) in this browser. They will be gone when the page is closed.');
+  if(first)await pickImage(first.id);else fillImages();
+}
+async function pickImage(id){
+  const i=IMGS.find(x=>x.id===id);if(!i)return;
+  try{photo=await img(i.url)}catch(e){alert('Could not open that photo. Try a JPG or PNG.');return}
+  S.pick=id;S.zoom=100;S.px=50;S.py=50;save();fillImages();buildForm();draw();
+}
+async function removeImage(id){
+  if(!confirm('Remove this image from the tool?'))return;
+  try{await tx('readwrite',st=>st.delete(id))}catch(e){}
+  const i=IMGS.findIndex(x=>x.id===id);if(i>=0){URL.revokeObjectURL(IMGS[i].url);IMGS.splice(i,1)}
+  if(S.pick===id){S.pick='';photo=sample;S.zoom=100;S.px=50;S.py=50;save();buildForm();draw()}
+  fillImages();
+}
+function fillImages(){
+  const box=$('imgList');box.innerHTML='';
+  for(const i of IMGS){const d=document.createElement('div');d.className='thumb';
+    d.setAttribute('role','button');d.tabIndex=0;d.setAttribute('aria-pressed',String(i.id===S.pick));
+    d.innerHTML=`<img src="${i.url}" alt=""><button type="button" class="x" aria-label="Remove image">✕</button>`;
+    d.onclick=()=>pickImage(i.id);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickImage(i.id)}};
+    d.querySelector('.x').onclick=e=>{e.stopPropagation();removeImage(i.id)};box.appendChild(d);}
+}
 
 /* ---------- drawing ---------- */
 function font(px,wt='400',st='normal'){return `${st} ${wt} ${px}px MW, Georgia, serif`}
