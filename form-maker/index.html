@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Form Maker</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a4f1e'/%3E%3Ccircle cx='32' cy='19' r='6' fill='%23e0a35a'/%3E%3Cg fill='%23f7f1e8'%3E%3Cpath d='M32 22c6 6 6 18 0 25c-6-7-6-19 0-25z'/%3E%3Cpath d='M32 47c-2-9-8-16-16-17c0 9 6 16 16 17z'/%3E%3Cpath d='M32 47c2-9 8-16 16-17c0 9-6 16-16 17z'/%3E%3Cpath d='M32 47c-6-3-14-3-21 1c6 4 14 4 21-1z' opacity='.85'/%3E%3Cpath d='M32 47c6-3 14-3 21 1c-6 4-14 4-21-1z' opacity='.85'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+:root{--bg:#f7f1e8;--card:#fffaf3;--ink:#2b1a0e;--muted:#7a6553;--line:#e3d5c3;--accent:#8a4f1e;--warn:#a33b1e;--ok:#2f6b2f}
+@media (prefers-color-scheme:dark){:root{--bg:#1d140d;--card:#2a1d13;--ink:#f6ead9;--muted:#bba78f;--line:#4a3725;--accent:#e0a35a;--warn:#ff9a7a;--ok:#8fd48f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:14px}
+h1{font-size:22px;margin:0}
+h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+a{color:var(--accent)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top a{font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+label:first-of-type{margin-top:0}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+textarea{min-height:140px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row label{margin-top:10px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:var(--card);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);padding:7px 12px;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:12px;color:var(--ink)}
+.check input{width:auto;margin-top:4px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.ph{font-size:14px;margin:10px 0 4px;color:var(--muted)}
+.ph b{color:var(--ink);font-weight:600}
+#status{font-size:14px;white-space:pre-wrap}
+#status.err{color:var(--warn)}
+#status.ok{color:var(--ok)}
+.links a{display:block;margin:6px 0}
+.links button{margin-top:6px}
+[hidden]{display:none!important}
+</style>
+</head><body>
+<main>
+<div class="top"><h1>Form Maker</h1><a href="../">All tools</a></div>
+
+<section id="setup" hidden>
+  <h2>One-time setup</h2>
+  <p class="hint" style="margin-top:0">This page needs your Google sign-in client ID (from Google Cloud). It is not a secret. Paste it here once; it is saved in this browser only.</p>
+  <label for="cid">Client ID</label>
+  <input id="cid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off">
+  <p style="margin:12px 0 0"><button id="saveCid">Save</button></p>
+</section>
+
+<section id="signin" hidden>
+  <h2>Sign in</h2>
+  <p class="hint" style="margin-top:0">Sign in with the Google account that owns the registration forms. Only that account can use this page.</p>
+  <p style="margin:12px 0 0"><button id="signBtn">Sign in with Google</button></p>
+</section>
+
+<section id="maker" hidden>
+  <h2>New batch form</h2>
+  <label for="tpl">Template</label>
+  <select id="tpl"><option>Loading…</option></select>
+
+  <div class="row">
+    <div><label for="d1">First day</label><input id="d1" type="date"></div>
+    <div><label for="d2">Last day</label><input id="d2" type="date"></div>
+  </div>
+  <p class="hint">Leave the last day empty for a one-day program.</p>
+
+  <label for="title">Form title</label>
+  <input id="title" autocomplete="off">
+
+  <div id="phs"></div>
+
+  <label for="details">Program Details text (what the form will show)</label>
+  <textarea id="details" spellcheck="false"></textarea>
+  <p class="hint">Fill the boxes above, or edit this text directly. Only this text and the title change; the rest of the template is copied as it is.</p>
+
+  <label for="folder">Drive folder</label>
+  <input id="folder" autocomplete="off">
+  <p class="hint">Inside Registration Docs. Made if it doesn't exist yet.</p>
+
+  <label class="check"><input type="checkbox" id="open"> <span>Open the form for responses now</span></label>
+
+  <p style="margin:14px 0 0"><button id="make">Make the form</button></p>
+</section>
+
+<section id="out" hidden>
+  <h2>Done</h2>
+  <div class="links" id="links"></div>
+  <p class="hint">Next, in the form: Responses &gt; Link to Sheets, then add the Message column from Message Maker's "Sheet formula".</p>
+</section>
+
+<p id="status"></p>
+<p class="hint" id="signout" hidden><a href="#" id="signoutLink">Sign out</a></p>
+</main>
+
+<script>
+// Client ID of the "Hatha Tools" Google Cloud project (public by design; see ReadMe.md).
+// Empty would mean "ask once and keep it in this browser".
+const CLIENT_ID = '325884455985-tff2q7ggftppc66v2plr15b4jhrq4o2c.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/forms.body';
+const FOLDER = 'application/vnd.google-apps.folder';
+const FORM = 'application/vnd.google-apps.form';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const $ = id => document.getElementById(id);
+const st = $('status');
+function say(msg, cls = '') { st.textContent = msg; st.className = cls; }
+
+let token = null, tokenClient = null, regDocs = null, templates = [], current = null;
+
+// ---------- sign-in ----------
+function clientId() { return CLIENT_ID || localStorage.getItem('formMaker.clientId') || ''; }
+
+function loadGis() {
+  return new Promise((res, rej) => {
+    if (window.google?.accounts?.oauth2) return res();
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = res; s.onerror = () => rej(new Error('Could not load Google sign-in. Check the internet connection.'));
+    document.head.appendChild(s);
+  });
+}
+
+function getToken(prompt) {
+  return new Promise((res, rej) => {
+    tokenClient.callback = r => {
+      if (r.error) return rej(new Error(r.error_description || r.error));
+      if (!google.accounts.oauth2.hasGrantedAllScopes(r, ...SCOPES.split(' '))) {
+        return rej(new Error('Please tick both Drive and Forms access when signing in.'));
+      }
+      token = { value: r.access_token, until: Date.now() + (r.expires_in - 60) * 1000 };
+      sessionStorage.setItem('formMaker.token', JSON.stringify(token));
+      res();
+    };
+    tokenClient.error_callback = e => rej(new Error(e.type === 'popup_closed' ? 'Sign-in was closed.' : (e.message || e.type)));
+    tokenClient.requestAccessToken({ prompt });
+  });
+}
+
+async function ensureToken() {
+  if (token && Date.now() < token.until) return;
+  await getToken('');           // silent if already allowed; a quick pop-up otherwise
+}
+
+async function api(url, opts = {}) {
+  await ensureToken();
+  const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + token.value, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  if (r.status === 401) { token = null; sessionStorage.removeItem('formMaker.token'); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((body.error && body.error.message) || ('Google answered ' + r.status));
+  return body;
+}
+
+const drive = (path, opts) => api('https://www.googleapis.com/drive/v3/' + path, opts);
+const forms = (path, opts) => api('https://forms.googleapis.com/v1/forms/' + path, opts);
+const q = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+async function findChild(parentId, name, mime) {
+  const query = `'${parentId}' in parents and name = '${q(name)}' and mimeType = '${mime}' and trashed = false`;
+  const r = await drive('files?fields=files(id,name)&q=' + encodeURIComponent(query));
+  return r.files[0] || null;
+}
+
+// ---------- templates ----------
+async function loadTemplates() {
+  say('Finding the templates…');
+  const r = await drive('files?fields=files(id,name)&q=' + encodeURIComponent(`name = 'Registration Docs' and mimeType = '${FOLDER}' and trashed = false and 'me' in owners`));
+  if (!r.files.length) throw new Error('No "Registration Docs" folder found in your Drive.');
+  regDocs = r.files[0];
+  const tf = await findChild(regDocs.id, 'Templates', FOLDER);
+  if (!tf) throw new Error('No "Templates" folder inside Registration Docs.');
+  const list = await drive('files?orderBy=name&pageSize=100&fields=files(id,name)&q=' + encodeURIComponent(`'${tf.id}' in parents and mimeType = '${FORM}' and trashed = false`));
+  templates = list.files;
+  if (!templates.length) throw new Error('The Templates folder has no forms.');
+  $('tpl').innerHTML = '<option value="">Choose a template…</option>' +
+    templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  const last = localStorage.getItem('formMaker.lastTpl');
+  if (last && templates.some(t => t.id === last)) { $('tpl').value = last; await pickTemplate(); }
+  say('');
+}
+
+async function pickTemplate() {
+  const id = $('tpl').value;
+  current = null; $('phs').innerHTML = ''; $('details').value = '';
+  if (!id) return;
+  localStorage.setItem('formMaker.lastTpl', id);
+  say('Reading the template…');
+  const f = await forms(id);
+  const item = (f.items || [])[0];
+  if (!item || !item.textItem) throw new Error('This template has no "Program Details" text at the top.');
+  current = { id, form: f, item, baseTitle: f.info.title || '' };
+  buildPlaceholders(item.description || '');
+  refresh();
+  say('');
+}
+
+// One box for every "___" in the Program Details text.
+function buildPlaceholders(text) {
+  current.lines = text.split('\n').map(line => ({ line, parts: line.split('___') }));
+  let n = 0, html = '';
+  current.lines.forEach((l, li) => {
+    for (let i = 1; i < l.parts.length; i++) {
+      const shown = l.parts.map((p, j) => esc(p) + (j < l.parts.length - 1 ? (j === i - 1 ? '<b>___</b>' : '___') : '')).join('');
+      const kind = guessKind(l.line);
+      html += `<p class="ph">${shown}</p><input data-l="${li}" data-i="${i - 1}" data-kind="${kind}" id="ph${n}" autocomplete="off"${kind === 'time' ? ' list="times"' : ''}>`;
+      n++;
+    }
+  });
+  const times = JSON.parse(localStorage.getItem('formMaker.times') || '[]');
+  html += '<datalist id="times">' + times.map(t => `<option value="${esc(t)}">`).join('') + '</datalist>';
+  $('phs').innerHTML = html;
+  $('phs').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { inp.dataset.touched = '1'; render(); }));
+}
+
+function guessKind(line) {
+  const l = line.toLowerCase();
+  if (/date|ದಿನಾಂಕ/.test(l)) return 'date';
+  if (/timing|time|ಸಮಯ/.test(l)) return 'time';
+  if (/all ___ sessions/.test(l)) return 'days';
+  return '';
+}
+
+// ---------- dates ----------
+function parseDay(v) { if (!v) return null; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); }
+function ord(n) { const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+const mon = d => MONTHS[d.getMonth()].slice(0, 3);
+function range() {
+  const a = parseDay($('d1').value); let b = parseDay($('d2').value);
+  if (!a) return null;
+  if (!b || b <= a) b = null;
+  return { a, b, days: b ? Math.round((b - a) / 864e5) + 1 : 1 };
+}
+function shortRange(r) {   // "31st Dec - 3rd Jan", "19th Dec"
+  if (!r.b) return `${ord(r.a.getDate())} ${mon(r.a)}`;
+  return `${ord(r.a.getDate())} ${mon(r.a)} - ${ord(r.b.getDate())} ${mon(r.b)}`;
+}
+function longRange(r) {    // "31st December 2026 to 3rd January 2027"
+  const f = d => `${ord(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return r.b ? `${f(r.a)} to ${f(r.b)}` : f(r.a);
+}
+
+// Fill everything the dates decide, unless the user already typed it.
+function refresh() {
+  if (!current) return;
+  const r = range();
+  if (!$('title').dataset.touched) $('title').value = r ? `${current.baseTitle} (${shortRange(r)})` : current.baseTitle;
+  if (!$('folder').dataset.touched) {
+    const d = r ? r.a : new Date();
+    $('folder').value = `${d.getMonth() + 1} (${mon(d)})`;
+  }
+  $('phs').querySelectorAll('input').forEach(inp => {
+    if (inp.dataset.touched || !r) return;
+    if (inp.dataset.kind === 'date') inp.value = longRange(r);
+    if (inp.dataset.kind === 'days') inp.value = String(r.days);
+  });
+  render();
+}
+
+function render() {
+  if (!current || current.detailsTouched) return;
+  const vals = {};
+  $('phs').querySelectorAll('input').forEach(inp => { vals[inp.dataset.l + ':' + inp.dataset.i] = inp.value.trim(); });
+  $('details').value = current.lines.map((l, li) =>
+    l.parts.map((p, j) => p + (j < l.parts.length - 1 ? (vals[li + ':' + j] || '___') : '')).join('')).join('\n');
+}
+
+// ---------- make the form ----------
+async function make() {
+  if (!current) return say('Choose a template first.', 'err');
+  const title = $('title').value.trim();
+  const details = $('details').value.replace(/\s+$/, '');
+  const folderName = $('folder').value.trim();
+  if (!title) return say('The form needs a title.', 'err');
+  if (!folderName) return say('Say which folder to put it in.', 'err');
+  if (details.includes('___') && !confirm('The Program Details text still has a "___" blank. Make the form anyway?')) return;
+  if (title === current.baseTitle && !confirm('The title is the same as the template\'s. Make the form anyway?')) return;
+
+  $('make').disabled = true; $('out').hidden = true;
+  try {
+    say('Finding the folder…');
+    let folder = await findChild(regDocs.id, folderName, FOLDER);
+    if (!folder) {
+      say(`Making the folder "${folderName}"…`);
+      folder = await drive('files?fields=id,name', { method: 'POST', body: JSON.stringify({ name: folderName, mimeType: FOLDER, parents: [regDocs.id] }) });
+    }
+    if (await findChild(folder.id, title, FORM) &&
+        !confirm(`"${folderName}" already has a form called "${title}". Make another one?`)) { say(''); return; }
+
+    say('Copying the template…');
+    const copy = await drive(`files/${current.id}/copy?fields=id`, { method: 'POST', body: JSON.stringify({ name: title, parents: [folder.id] }) });
+
+    say('Filling in the title and Program Details…');
+    const item = JSON.parse(JSON.stringify(current.item));
+    item.description = details;
+    await forms(copy.id + ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [
+      { updateFormInfo: { info: { title }, updateMask: 'title' } },
+      { updateItem: { item, location: { index: 0 }, updateMask: 'description' } },
+    ] }) });
+
+    let note = '';
+    const made = await forms(copy.id);
+    if ($('open').checked) {
+      if (made.publishSettings) {
+        say('Opening it for responses…');
+        await forms(copy.id + ':setPublishSettings', { method: 'POST', body: JSON.stringify({
+          publishSettings: { publishState: { isPublished: true, isAcceptingResponses: true } }, updateMask: 'publishState' }) });
+      } else note = 'This form type can\'t be opened from here: turn on "Accepting responses" in the form.';
+    }
+    rememberTimes();
+    showResult(copy.id, made.responderUri, folder.id, note);
+    say('');
+  } catch (e) {
+    say('Stopped: ' + e.message, 'err');
+  } finally { $('make').disabled = false; }
+}
+
+function rememberTimes() {
+  const times = JSON.parse(localStorage.getItem('formMaker.times') || '[]');
+  $('phs').querySelectorAll('input[data-kind="time"]').forEach(inp => {
+    const v = inp.value.trim(); if (!v) return;
+    const i = times.indexOf(v); if (i >= 0) times.splice(i, 1);
+    times.unshift(v);
+  });
+  localStorage.setItem('formMaker.times', JSON.stringify(times.slice(0, 8)));
+}
+
+function showResult(id, responder, folderId, note) {
+  const L = $('links');
+  L.innerHTML =
+    `<a href="https://docs.google.com/forms/d/${id}/edit" target="_blank" rel="noopener">Open the new form (edit)</a>` +
+    (responder ? `<a href="${esc(responder)}" target="_blank" rel="noopener">Registration link (what people open)</a>
+      <button class="ghost" id="copyLink">Copy registration link</button>` : '') +
+    `<a href="https://drive.google.com/drive/folders/${folderId}" target="_blank" rel="noopener">Open the Drive folder</a>` +
+    (note ? `<p class="hint">${esc(note)}</p>` : '') +
+    `<p class="hint">${$('open').checked && !note ? 'It is open for responses.' : 'It is closed for responses, like the template. Open it in the form when you are ready.'}</p>`;
+  if (responder) $('copyLink').onclick = async () => {
+    try { await navigator.clipboard.writeText(responder); $('copyLink').textContent = 'Copied'; }
+    catch { prompt('Copy the link:', responder); }
+  };
+  $('out').hidden = false;
+  $('out').scrollIntoView({ behavior: 'smooth' });
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { say(e.message, 'err'); } };
+
+// ---------- start ----------
+async function start() {
+  const cid = clientId();
+  if (!cid) { $('setup').hidden = false; return; }
+  await loadGis();
+  tokenClient = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: SCOPES, callback: () => {} });
+  const saved = JSON.parse(sessionStorage.getItem('formMaker.token') || 'null');
+  if (saved && Date.now() < saved.until) { token = saved; return signedIn(); }
+  $('signin').hidden = false;
+}
+
+async function signedIn() {
+  $('signin').hidden = true; $('maker').hidden = false; $('signout').hidden = false;
+  await loadTemplates();
+}
+
+$('saveCid').onclick = guard(async () => {
+  const v = $('cid').value.trim();
+  if (!/\.apps\.googleusercontent\.com$/.test(v)) return say('That doesn\'t look like a client ID (it ends in .apps.googleusercontent.com).', 'err');
+  localStorage.setItem('formMaker.clientId', v);
+  $('setup').hidden = true; say('');
+  await start();
+});
+$('signBtn').onclick = guard(async () => { await getToken(localStorage.getItem('formMaker.allowed') ? '' : 'consent'); localStorage.setItem('formMaker.allowed', '1'); await signedIn(); });
+$('signoutLink').onclick = e => {
+  e.preventDefault();
+  if (token) google.accounts.oauth2.revoke(token.value, () => {});
+  token = null; sessionStorage.removeItem('formMaker.token'); localStorage.removeItem('formMaker.allowed');
+  location.reload();
+};
+$('tpl').onchange = guard(async () => { $('title').dataset.touched = ''; await pickTemplate(); });
+$('d1').oninput = $('d2').oninput = () => refresh();
+$('title').oninput = () => { $('title').dataset.touched = $('title').value ? '1' : ''; if (!$('title').value) refresh(); };
+$('folder').oninput = () => { $('folder').dataset.touched = $('folder').value ? '1' : ''; };
+$('details').oninput = () => { if (current) current.detailsTouched = true; };
+$('make').onclick = make;
+start().catch(e => say(e.message, 'err'));
+</script>
+</body></html>
