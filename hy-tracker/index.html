@@ -31,9 +31,15 @@ button.warn{background:var(--warn)}
 button:disabled{opacity:.5;cursor:default}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
-#status{font-size:14px;white-space:pre-wrap;margin:0}
-#status.err{color:var(--warn)}
-#status.ok{color:var(--ok)}
+#status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;width:max-content;max-width:min(92vw,560px);margin:0;padding:12px 16px;border-radius:12px;font-size:15px;font-weight:500;white-space:pre-wrap;background:var(--ink);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer}
+#status:empty{display:none}
+#status.err{background:var(--warn);color:#fff}
+#status.ok{background:var(--ok);color:#fff}
+@media (prefers-color-scheme:dark){#status.ok,#status.err{color:#1d140d}}
+a.btn{display:inline-block;font-weight:600;border-radius:10px;padding:10px 14px;text-decoration:none}
+a.wa{background:#25d366;color:#0b3d1f}
+.saved{color:var(--ok);font-weight:600;font-size:14px;align-self:center}
+.card.flash{outline:2px solid var(--ok);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:inherit;font-size:14px;font-weight:500;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 a.chip{text-decoration:none;color:var(--accent)}
@@ -124,10 +130,16 @@ const UNDO_DEPTH = 20;
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 const $ = id => document.getElementById(id);
-function say(msg, cls = '') { $('status').textContent = msg; $('status').className = cls; }
+let sayTimer = null;
+/** Messages show as a pop-up at the bottom. Successes fade after a few seconds; errors stay until tapped. */
+function say(msg, cls = '') {
+  clearTimeout(sayTimer);
+  $('status').textContent = msg; $('status').className = cls;
+  if (cls === 'ok') sayTimer = setTimeout(() => say(''), 4000);
+}
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-let token = null, tokenClient = null, sheetId = null, tabs = null, data = null, openCard = null;
+let token = null, tokenClient = null, sheetId = null, tabs = null, data = null, openCard = null, savedKey = null;
 
 // ---------- sign-in (same Google project as Form Maker) ----------
 function clientId() { return CLIENT_ID || localStorage.getItem('formMaker.clientId') || ''; }
@@ -216,23 +228,18 @@ function table(name, vals) {
 }
 
 // ---------- writing (values only: never touch dropdowns or column types) ----------
-const colA1 = c => { let s = ''; c++; while (c) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = (c - m - 1) / 26; } return s; };
 function cell(v) {
   if (v === '' || v === null || v === undefined) return {};
   if (typeof v === 'number') return { userEnteredValue: { numberValue: v } };
   if (typeof v === 'boolean') return { userEnteredValue: { boolValue: v } };
   return { userEnteredValue: { stringValue: String(v) } };
 }
-/** Requests that write obj's fields into row r by header name; Message gets its link formula. */
+/** Requests that write obj's fields into row r by header name. */
 function writeRow(t, r, obj) {
   const out = [];
   t.h.forEach((k, j) => {
-    let c;
-    if (k === 'message') {
-      const n = t.h.indexOf('whatsapp number'), nm = t.h.indexOf('name');
-      c = { userEnteredValue: { formulaValue: `=HYPERLINK("${MSG_LINK}" & ${colA1(n)}${r} & "&name=" & ENCODEURL(${colA1(nm)}${r}), "Message")` } };
-    } else if (k in obj) c = cell(obj[k]);
-    else return;
+    if (!(k in obj)) return;
+    const c = cell(obj[k]);
     out.push({ updateCells: { start: { sheetId: t.id, rowIndex: r - 1, columnIndex: j }, rows: [{ values: [c] }], fields: 'userEnteredValue' } });
   });
   return out;
@@ -477,10 +484,11 @@ function card(x, arch) {
       <span class="badge">${esc(arch ? statusShown(o['status']) + ' · Archive' : o['status'])}</span></div>
     ${o['notes'] ? `<div class="notes">${esc(o['notes'])}</div>` : ''}
     <div class="btns" style="margin-top:8px">
-      <a class="chip" href="${MSG_LINK}${encodeURIComponent(ph)}&name=${encodeURIComponent(o['name'])}" target="_blank" rel="noopener">Message</a>
+      <a class="chip" href="${waLink(ph, o['name'])}" target="_blank" rel="noopener">WhatsApp</a>
       <a class="chip" href="tel:+91${esc(ph.slice(-10))}">Call</a></div>
   </div>`;
 }
+const waLink = (ph, name) => MSG_LINK + encodeURIComponent(ph) + '&name=' + encodeURIComponent(name);
 function rowByKey(key) { return data.Requests.rows.find(x => digits(x.obj['whatsapp number']) + '|' + x.obj['name'] === key); }
 
 function toggle(c, forceOpen) {
@@ -500,11 +508,12 @@ function toggle(c, forceOpen) {
     <label>Programs</label><div class="chips eProgs"></div>
     <label>Gotchas</label><div class="chips eGot"></div>
     <label>Add a note (dated)</label><input class="eNote" autocomplete="off" placeholder="called, no answer">
-    <div class="btns"><button class="eSave">Save</button></div>
+    <div class="btns"><button class="eSave">Save</button>${savedKey === c.dataset.key ? '<span class="saved">✅ Saved</span>' : ''}</div>
     <label>Finish the request</label>
     <div class="eFinWrap"${progs.length > 1 ? '' : ' hidden'}><p class="hint" style="margin:0 0 6px">For which programs? The others stay open.</p><div class="chips eFin"></div></div>
-    <div class="btns"><button class="eDone">Done (Closed)</button><button class="warn eDrop">Drop</button></div>
-    <p class="hint">Done or Drop moves the request to Archive, with the note above if you typed one.</p>`;
+    <div class="btns"><button class="eDone">Done</button><button class="warn eDrop">Drop</button>
+      <a class="btn wa" href="${waLink(digits(o['whatsapp number']), o['name'])}" target="_blank" rel="noopener">WhatsApp</a></div>
+    <p class="hint">Done (Closed) or Drop (Dropped) moves the request to Archive, with the note above if you typed one.</p>`;
   c.appendChild(e);
   chips(e.querySelector('.eProgs'), all, progs);
   chips(e.querySelector('.eGot'), GOTCHAS, progList(o['gotchas']));
@@ -543,7 +552,11 @@ async function save(key, e) {
     await commit(writeRow(data.Requests, x.r, obj));
   } catch (err) { await refresh(true); throw err; }
   pushUndo({ op: 'edit', phone: digits(before['whatsapp number']), name: before['name'], old: before, label: 'edit ' + before['name'] });
+  savedKey = key;
   await refresh(true);
+  const c = [...$('cards').querySelectorAll('.card:not(.arch)')].find(x => x.dataset.key === key);
+  if (c) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 2500); }
+  setTimeout(() => { savedKey = null; }, 0);
   say(`✅ ${before['name']} saved` + (obj['status'] !== before['status'] ? `: ${before['status']} → ${obj['status']}` : '.'), 'ok');
 }
 
@@ -616,6 +629,7 @@ $('undo').onclick = guard(undo);
 $('reload').onclick = guard(() => refresh());
 $('fStatus').onchange = $('fProg').onchange = () => draw();
 $('search').oninput = () => draw();
+$('status').onclick = () => say('');
 start().catch(err => say(err.message, 'err'));
 </script>
 </body></html>
