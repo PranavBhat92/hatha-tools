@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HY Tracker</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a4f1e'/%3E%3Ccircle cx='32' cy='19' r='6' fill='%23e0a35a'/%3E%3Cg fill='%23f7f1e8'%3E%3Cpath d='M32 22c6 6 6 18 0 25c-6-7-6-19 0-25z'/%3E%3Cpath d='M32 47c-2-9-8-16-16-17c0 9 6 16 16 17z'/%3E%3Cpath d='M32 47c2-9 8-16 16-17c0 9-6 16-16 17z'/%3E%3Cpath d='M32 47c-6-3-14-3-21 1c6 4 14 4 21-1z' opacity='.85'/%3E%3Cpath d='M32 47c6-3 14-3 21 1c-6 4-14 4-21-1z' opacity='.85'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="manifest" href="/hatha-tools/manifest.webmanifest">
+<meta name="theme-color" content="#8a4f1e">
+<script>if('serviceWorker' in navigator&&location.pathname.startsWith('/hatha-tools/'))navigator.serviceWorker.register('/hatha-tools/sw.js',{scope:'/hatha-tools/'}).catch(()=>{});</script>
+<style>
+:root{--bg:#f7f1e8;--card:#fffaf3;--ink:#2b1a0e;--muted:#7a6553;--line:#e3d5c3;--accent:#8a4f1e;--warn:#a33b1e;--ok:#2f6b2f}
+@media (prefers-color-scheme:dark){:root{--bg:#1d140d;--card:#2a1d13;--ink:#f6ead9;--muted:#bba78f;--line:#4a3725;--accent:#e0a35a;--warn:#ff9a7a;--ok:#8fd48f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:620px;margin:0 auto;padding:22px 14px 60px;display:grid;gap:14px}
+h1{font-size:22px;margin:0}
+h2{font-size:16px;margin:0 0 8px;color:var(--accent)}
+a{color:var(--accent)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:var(--card);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);padding:7px 12px;font-weight:500}
+button.warn{background:var(--warn)}
+button:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+#status{font-size:14px;white-space:pre-wrap;margin:0}
+#status.err{color:var(--warn)}
+#status.ok{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;font-weight:500;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+a.chip{text-decoration:none;color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+details summary{cursor:pointer;color:var(--accent);font-size:14px;margin-top:10px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters input{grid-column:1/-1}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--bg)}
+.card .head{display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.card .who{font-weight:600}
+.card .meta{font-size:14px;color:var(--muted)}
+.card .notes{font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap;align-self:flex-start}
+.card.arch{opacity:.8}
+.edit{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+.result{font-size:14px;white-space:pre-wrap;margin:10px 0 0}
+.result .bad{color:var(--warn)}
+.counts{font-size:14px;color:var(--muted);margin:0 0 8px}
+[hidden]{display:none!important}
+.home{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--accent);color:var(--accent);margin-right:10px;vertical-align:middle;text-decoration:none}.home:hover,.home:focus-visible{background:var(--accent);color:var(--card)}.home svg{width:20px;height:20px}
+</style>
+</head><body>
+<main>
+<div class="top"><h1><a class="home" href="https://pranavbhat92.github.io/hatha-tools/" title="All tools" aria-label="All tools (home)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a>HY Tracker</h1>
+<button class="ghost" id="undo" hidden>Undo</button></div>
+
+<section id="setup" hidden>
+  <h2>One-time setup</h2>
+  <p class="hint" style="margin-top:0">This page needs your Google sign-in client ID (from Google Cloud). It is not a secret. Paste it here once; it is saved in this browser only.</p>
+  <label for="cid">Client ID</label>
+  <input id="cid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off">
+  <div class="btns"><button id="saveCid">Save</button></div>
+</section>
+
+<section id="signin" hidden>
+  <h2>Sign in</h2>
+  <p class="hint" style="margin-top:0">Sign in with the Google account that owns HY_Request_Tracker. Only that account can use this page.</p>
+  <div class="btns"><button id="signBtn">Sign in with Google</button></div>
+</section>
+
+<section id="add" hidden>
+  <h2>Add requests</h2>
+  <textarea id="quick" spellcheck="false" placeholder="Lokesh Nair 7000000105 AML need to call ref City Centre #pay"></textarea>
+  <p class="hint">One person per line: name, number, program(s), then notes. <b>ref …</b> sets the Reference (put notes after it with <b>note …</b>). Gotchas as tags: #pay #vol #free #discount #time.</p>
+  <details id="formWrap"><summary>Or fill in a form</summary>
+    <div class="row">
+      <div><label for="fName">Name</label><input id="fName" autocomplete="off"></div>
+      <div><label for="fPhone">WhatsApp number</label><input id="fPhone" inputmode="tel" autocomplete="off"></div>
+    </div>
+    <label>Programs</label><div class="chips" id="fProgs"></div>
+    <label>Gotchas</label><div class="chips" id="fGot"></div>
+    <label for="fNotes">Notes</label><input id="fNotes" autocomplete="off">
+    <label for="fRef">Reference</label><input id="fRef" autocomplete="off">
+  </details>
+  <div class="btns"><button id="addBtn">Add</button></div>
+  <div class="result" id="addOut"></div>
+</section>
+
+<section id="list" hidden>
+  <h2>Requests</h2>
+  <p class="counts" id="counts"></p>
+  <div class="filters">
+    <select id="fStatus" aria-label="Status"></select>
+    <select id="fProg" aria-label="Program"></select>
+    <input id="search" type="search" placeholder="Find by name or last 4+ digits (also searches Archive)" autocomplete="off">
+  </div>
+  <div id="cards"></div>
+  <div class="btns"><button class="ghost" id="reload">Refresh</button></div>
+</section>
+
+<p id="status"></p>
+<p class="hint" id="signout" hidden><a href="#" id="signoutLink">Sign out</a></p>
+</main>
+
+<script>
+// Client ID of the "Hatha Tools" Google Cloud project (public by design; see ReadMe.md).
+const CLIENT_ID = '325884455985-tff2q7ggftppc66v2plr15b4jhrq4o2c.apps.googleusercontent.com';
+// The Drive scope also lets the Sheets API reach your sheets, so Form Maker's sign-in covers this page.
+const SCOPES = 'https://www.googleapis.com/auth/drive';
+const SHEET_NAME = 'HY_Request_Tracker';
+const MSG_LINK = 'https://pranavbhat92.github.io/hatha-tools/message-maker/#to=';
+const OPEN = ['Call', 'Pipeline', 'Wait', 'Schedule'];
+const FINAL = ['Closed', 'Dropped'];
+const STATUS_WORDS = { close: 'Closed', closed: 'Closed', done: 'Closed', completed: 'Closed', drop: 'Dropped', dropped: 'Dropped' };
+const GOTCHAS = ['Pay', 'Vol', 'Free', 'Discount', 'Time'];
+const KEYS = ['date', 'name', 'whatsapp number', 'program name', 'status', 'gotchas', 'notes', 'reference'];
+const UNDO_DEPTH = 20;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const $ = id => document.getElementById(id);
+function say(msg, cls = '') { $('status').textContent = msg; $('status').className = cls; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+let token = null, tokenClient = null, sheetId = null, tabs = null, data = null, openCard = null;
+
+// ---------- sign-in (same Google project as Form Maker) ----------
+function clientId() { return CLIENT_ID || localStorage.getItem('formMaker.clientId') || ''; }
+function loadGis() {
+  return new Promise((res, rej) => {
+    if (window.google?.accounts?.oauth2) return res();
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = res; s.onerror = () => rej(new Error('Could not load Google sign-in. Check the internet connection.'));
+    document.head.appendChild(s);
+  });
+}
+function getToken(prompt) {
+  return new Promise((res, rej) => {
+    tokenClient.callback = r => {
+      if (r.error) return rej(new Error(r.error_description || r.error));
+      if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPES)) return rej(new Error('Please allow Drive access when signing in.'));
+      token = { value: r.access_token, until: Date.now() + (r.expires_in - 60) * 1000 };
+      sessionStorage.setItem('hyTracker.token', JSON.stringify(token));
+      res();
+    };
+    tokenClient.error_callback = e => rej(new Error(e.type === 'popup_closed' ? 'Sign-in was closed.' : (e.message || e.type)));
+    tokenClient.requestAccessToken({ prompt });
+  });
+}
+async function ensureToken() { if (!token || Date.now() >= token.until) await getToken(''); }
+async function api(url, opts = {}) {
+  await ensureToken();
+  const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + token.value, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  if (r.status === 401) { token = null; sessionStorage.removeItem('hyTracker.token'); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = (body.error && body.error.message) || ('Google answered ' + r.status);
+    throw new Error(/sheets.*(not been used|disabled)/i.test(m) ? 'The Google Sheets API is off in the Hatha Tools Cloud project. Turn it on (see the ReadMe), then try again.' : m);
+  }
+  return body;
+}
+const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets/';
+
+// ---------- reading the sheet ----------
+async function findSheet() {
+  sheetId = localStorage.getItem('hyTracker.sheetId');
+  if (sheetId) return;
+  const q = `name = '${SHEET_NAME}' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false and 'me' in owners`;
+  const r = await api('https://www.googleapis.com/drive/v3/files?fields=files(id,name)&q=' + encodeURIComponent(q));
+  if (!r.files.length) throw new Error(`No sheet called "${SHEET_NAME}" found in your Drive.`);
+  sheetId = r.files[0].id;
+  localStorage.setItem('hyTracker.sheetId', sheetId);
+}
+
+/** Fresh copy of Requests, Archive and Programs. Every change reads this again first. */
+async function load() {
+  if (!tabs) {
+    const m = await api(SHEETS + sheetId + '?fields=sheets.properties(sheetId,title)').catch(e => {
+      if (/not found|404/i.test(e.message)) localStorage.removeItem('hyTracker.sheetId');
+      throw e;
+    });
+    tabs = {};
+    m.sheets.forEach(s => { tabs[s.properties.title] = s.properties.sheetId; });
+    ['Requests', 'Archive', 'Programs'].forEach(t => { if (!(t in tabs)) throw new Error(`${SHEET_NAME} has no "${t}" tab.`); });
+  }
+  const r = await api(SHEETS + sheetId + '/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER' +
+    ['Requests', 'Archive', 'Programs'].map(t => '&ranges=' + encodeURIComponent(`'${t}'!A1:ZZ`)).join(''));
+  const [req, arch, prog] = r.valueRanges.map(v => v.values || []);
+  data = {
+    Requests: table('Requests', req),
+    Archive: table('Archive', arch),
+    programs: prog.slice(1).map(x => String(x[0] ?? '').trim()).filter(Boolean),
+  };
+  return data;
+}
+
+function table(name, vals) {
+  const h = (vals[0] || []).map(x => String(x).trim().toLowerCase());
+  ['date', 'name', 'whatsapp number', 'program name', 'status'].forEach(k => { if (h.indexOf(k) < 0) throw new Error(`The ${name} tab has no "${k}" header. Don't rename the headers.`); });
+  const marks = ['date', 'name', 'whatsapp number'].map(k => h.indexOf(k));
+  let last = 1;
+  vals.forEach((v, i) => { if (i && marks.some(c => v[c] !== undefined && v[c] !== '' && v[c] !== null)) last = i + 1; });
+  const rows = [];
+  for (let i = 1; i < last; i++) {
+    const v = vals[i] || [], o = {};
+    h.forEach((k, j) => { if (k) o[k] = v[j] ?? ''; });
+    if (o['name'] || o['whatsapp number']) rows.push({ r: i + 1, obj: o });
+  }
+  return { name, id: tabs[name], h, last, rows };
+}
+
+// ---------- writing (values only: never touch dropdowns or column types) ----------
+const colA1 = c => { let s = ''; c++; while (c) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = (c - m - 1) / 26; } return s; };
+function cell(v) {
+  if (v === '' || v === null || v === undefined) return {};
+  if (typeof v === 'number') return { userEnteredValue: { numberValue: v } };
+  if (typeof v === 'boolean') return { userEnteredValue: { boolValue: v } };
+  return { userEnteredValue: { stringValue: String(v) } };
+}
+/** Requests that write obj's fields into row r by header name; Message gets its link formula. */
+function writeRow(t, r, obj) {
+  const out = [];
+  t.h.forEach((k, j) => {
+    let c;
+    if (k === 'message') {
+      const n = t.h.indexOf('whatsapp number'), nm = t.h.indexOf('name');
+      c = { userEnteredValue: { formulaValue: `=HYPERLINK("${MSG_LINK}" & ${colA1(n)}${r} & "&name=" & ENCODEURL(${colA1(nm)}${r}), "Message")` } };
+    } else if (k in obj) c = cell(obj[k]);
+    else return;
+    out.push({ updateCells: { start: { sheetId: t.id, rowIndex: r - 1, columnIndex: j }, rows: [{ values: [c] }], fields: 'userEnteredValue' } });
+  });
+  return out;
+}
+/** Add a row just under the last filled row, so the sheet's table grows to include it. */
+function insertRow(t, obj) {
+  const r = t.last + 1;
+  t.last = r;
+  return [{ insertDimension: { range: { sheetId: t.id, dimension: 'ROWS', startIndex: r - 1, endIndex: r }, inheritFromBefore: true } }, ...writeRow(t, r, obj)];
+}
+const deleteRow = (t, r) => ({ deleteDimension: { range: { sheetId: t.id, dimension: 'ROWS', startIndex: r - 1, endIndex: r } } });
+async function commit(requests) { if (requests.length) await api(SHEETS + sheetId + ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests }) }); }
+
+// ---------- small helpers (same rules as the Telegram bot) ----------
+const digits = v => String(v ?? '').replace(/\D/g, '');
+const progList = cell => String(cell || '').split(',').map(s => s.trim()).filter(Boolean);
+const hasProg = (cell, p) => progList(cell).some(x => x.toLowerCase() === p.toLowerCase());
+const firstWord = n => String(n).toLowerCase().split(/\s+/)[0];
+function keep(o) { const k = {}; KEYS.forEach(x => { k[x] = o[x] ?? ''; }); return k; }
+function phoneOf(t) {
+  if (!/^\+?[\d-]+$/.test(t)) return '';
+  let d = t.replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  return d.length >= 10 && d.length <= 13 ? d : '';
+}
+function todaySerial() { const n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(1899, 11, 30)) / 864e5); }
+function fmtDate(v) {
+  if (typeof v !== 'number') return String(v || '');
+  const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5);
+  return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+function stamp(note) { const n = new Date(); return `${n.getDate()} ${MON[n.getMonth()]}: ${note}`; }
+function addNote(cur, note) { cur = String(cur || '').trim(); return cur ? cur + ' · ' + stamp(note) : stamp(note); }
+const findRow = (t, phone, name) => t.rows.filter(x => digits(x.obj['whatsapp number']) === phone && String(x.obj['name']) === name).pop();
+const statusShown = s => ({ Close: 'Closed', Nope: 'Dropped' }[s] || s);
+
+/** Program names at the start of tokens ("SK, Eye Care", "SK,AML"); returns them and the remaining tokens. */
+function splitPrograms(tokens, list) {
+  const programs = [], match = w => list.find(p => p.toLowerCase() === String(w).toLowerCase().trim()) || null;
+  const clean = t => t.replace(/^[,+&]+|[,+&]+$/g, '');
+  let i = 0;
+  while (i < tokens.length) {
+    const t = clean(tokens[i]);
+    if (!t || /^(and|\+|&|,)$/i.test(t)) { i++; continue; }
+    let best = null, len = 0;
+    list.forEach(p => {
+      const pw = p.toLowerCase().split(/\s+/);
+      if (pw.every((w, k) => tokens[i + k] !== undefined && clean(tokens[i + k]).toLowerCase() === w) && pw.length > len) { best = p; len = pw.length; }
+    });
+    if (!best) {
+      const parts = t.split(/[,+&]/).filter(Boolean);
+      if (!(parts.length > 1 && parts.every(match))) break;
+      parts.map(match).forEach(p => { if (!programs.includes(p)) programs.push(p); });
+      i++; continue;
+    }
+    if (!programs.includes(best)) programs.push(best);
+    i += len;
+  }
+  return { programs, rest: tokens.slice(i) };
+}
+
+/** One quick-add line → a new row, or an Error saying what's wrong. */
+function parseAdd(line, list) {
+  let tokens = line.trim().split(/\s+/);
+  if (/^\/?hy$/i.test(tokens[0])) tokens = tokens.slice(1);
+  if (/^(add|new)$/i.test(tokens[0] || '')) tokens = tokens.slice(1);
+  let at = -1, phone = '', span = 1;
+  for (let i = 0; i < tokens.length && at < 0; i++) {
+    let p = phoneOf(tokens[i]);
+    if (p) { at = i; phone = p; }
+    else if (/^\d{3,7}$/.test(tokens[i]) && tokens[i + 1] && (p = phoneOf(tokens[i] + tokens[i + 1]))) { at = i; phone = p; span = 2; }
+  }
+  if (at < 0) throw new Error('I need the WhatsApp number (10 digits).');
+  let nameEnd = at;
+  if (nameEnd > 0 && /^(\+?91|0)$/.test(tokens[nameEnd - 1])) nameEnd--;
+  const name = tokens.slice(0, nameEnd).join(' ').trim();
+  if (!name) throw new Error('Put the name before the number.');
+  const sp = splitPrograms(tokens.slice(at + span), list);
+  if (!sp.programs.length) throw new Error('Which program? Put it right after the number. Known: ' + list.join(', '));
+  const got = [], ref = [], notes = [];
+  let inRef = false;
+  for (const w of sp.rest) {
+    const lw = w.toLowerCase();
+    if (/^#\w+/.test(w)) {
+      const g = GOTCHAS.find(x => x.toLowerCase() === lw.slice(1).replace(/\W+$/, ''));
+      if (!g) throw new Error(`"${w}" isn't a gotcha. Use #` + GOTCHAS.map(x => x.toLowerCase()).join(' #'));
+      if (!got.includes(g)) got.push(g);
+      continue;
+    }
+    if (['ref', 'ref:', 'reference'].includes(lw)) { inRef = true; continue; }
+    if (['note', 'note:', 'notes', 'notes:'].includes(lw)) { inRef = false; continue; }
+    (inRef ? ref : notes).push(w);
+  }
+  return { name, phone, programs: sp.programs, gotchas: got, notes: notes.join(' '), ref: ref.join(' ') };
+}
+
+// ---------- undo (kept on this device only) ----------
+const undoStack = () => JSON.parse(localStorage.getItem('hyTracker.undo') || '[]');
+function pushUndo(item) { const s = undoStack(); s.push(item); localStorage.setItem('hyTracker.undo', JSON.stringify(s.slice(-UNDO_DEPTH))); showUndo(); }
+function showUndo() { const s = undoStack(); $('undo').hidden = !s.length; if (s.length) $('undo').title = 'Undo: ' + s[s.length - 1].label; }
+
+async function undo() {
+  const s = undoStack(), item = s[s.length - 1];
+  if (!item || !confirm('Undo: ' + item.label + '?')) return;
+  await load();
+  const req = data.Requests, arch = data.Archive;
+  let reqs, msg;
+  if (item.op === 'add') {
+    const a = findRow(req, item.phone, item.name);
+    if (!a) throw new Error(`Couldn't find ${item.name} on Requests any more, so nothing was undone.`);
+    reqs = [deleteRow(req, a.r)]; msg = `Removed ${item.name} from Requests.`;
+  } else if (item.op === 'edit') {
+    const e = findRow(req, item.phone, item.name);
+    if (!e) throw new Error(`Couldn't find ${item.name} on Requests any more, so nothing was undone.`);
+    reqs = writeRow(req, e.r, item.old); msg = `${item.name} is back to how it was.`;
+  } else if (item.op === 'split') {
+    const sRow = findRow(req, item.phone, item.name);
+    const a = arch.rows.filter(x => digits(x.obj['whatsapp number']) === item.phone && String(x.obj['name']) === item.name && String(x.obj['program name']) === item.progs).pop();
+    if (!sRow || !a) throw new Error(`Couldn't find ${item.name} on both tabs any more, so nothing was undone.`);
+    reqs = [...writeRow(req, sRow.r, item.old), deleteRow(arch, a.r)]; msg = `${item.name} is back to ${item.old['program name']} on Requests.`;
+  } else if (item.op === 'move') {
+    const m = findRow(arch, item.phone, item.name);
+    if (!m) throw new Error(`Couldn't find ${item.name} on Archive any more, so nothing was undone.`);
+    reqs = [deleteRow(arch, m.r), ...insertRow(req, item.old)]; msg = `${item.name} is back on Requests as ${item.old['status']}.`;
+  }
+  await commit(reqs);
+  s.pop(); localStorage.setItem('hyTracker.undo', JSON.stringify(s)); showUndo();
+  await refresh(); say('↩️ ' + msg, 'ok');
+}
+
+// ---------- adding ----------
+async function add() {
+  const formOpen = $('formWrap').open && ($('fName').value.trim() || $('fPhone').value.trim());
+  const lines = formOpen ? [] : $('quick').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!formOpen && !lines.length) return say('Type at least one line, or fill in the form.', 'err');
+  $('addBtn').disabled = true; say('Saving…');
+  try {
+    await load();
+    const req = data.Requests, arch = data.Archive, out = [], reqs = [], undos = [], failed = [];
+    const items = formOpen ? [{ src: null, get: formItem }] : lines.map(l => ({ src: l, get: () => parseAdd(l, data.programs) }));
+    items.forEach((it, i) => {
+      const tag = items.length > 1 ? (i + 1) + '. ' : '';
+      try {
+        const p = it.get();
+        const same = req.rows.filter(x => digits(x.obj['whatsapp number']) === p.phone);
+        const dup = same.find(x => firstWord(x.obj['name']) === firstWord(p.name));
+        if (dup) throw new Error(`${dup.obj['name']} already has this number on Requests (${dup.obj['program name']}, ${dup.obj['status']}). Open them below to add a program.`);
+        const before = arch.rows.filter(x => digits(x.obj['whatsapp number']) === p.phone);
+        const obj = { 'date': todaySerial(), 'name': p.name, 'whatsapp number': Number(p.phone), 'program name': p.programs.join(', '),
+          'status': 'Call', 'gotchas': p.gotchas.join(', '), 'notes': p.notes, 'reference': p.ref };
+        reqs.push(...insertRow(req, obj));
+        req.rows.push({ r: req.last, obj });
+        undos.push({ op: 'add', phone: p.phone, name: p.name, label: 'add ' + p.name });
+        let line = `${tag}✅ ${p.name} · ${p.phone} · ${obj['program name']}` + (obj['gotchas'] ? ' · ' + obj['gotchas'] : '');
+        if (same.length) line += `\n   ℹ️ Same number as ${same.map(x => x.obj['name']).join(', ')} (shared phone?)`;
+        if (before.length) line += `\n   ℹ️ Also in Archive: ${before.map(x => x.obj['program name'] + ' (' + statusShown(x.obj['status']) + ')').join(', ')}`;
+        out.push(esc(line));
+      } catch (e) {
+        out.push(`<span class="bad">${esc(tag + '⚠️ ' + e.message + (it.src ? '\n   ' + it.src : ''))}</span>`);
+        if (it.src) failed.push(it.src);
+      }
+    });
+    await commit(reqs);
+    undos.forEach(pushUndo);
+    $('addOut').innerHTML = out.join('\n');
+    if (!formOpen) $('quick').value = failed.join('\n');
+    else if (undos.length) clearForm();
+    say(undos.length ? `Saved ${undos.length} of ${items.length}.` : 'Nothing was saved.', undos.length ? 'ok' : 'err');
+    await refresh(true);
+  } finally { $('addBtn').disabled = false; }
+}
+function formItem() {
+  const name = $('fName').value.trim().replace(/\s+/g, ' '), phone = phoneOf($('fPhone').value.replace(/\s+/g, ''));
+  if (!name) throw new Error('The form needs a name.');
+  if (!phone) throw new Error('The WhatsApp number needs 10 digits.');
+  const programs = picked('fProgs');
+  if (!programs.length) throw new Error('Pick at least one program.');
+  return { name, phone, programs, gotchas: picked('fGot'), notes: $('fNotes').value.trim(), ref: $('fRef').value.trim() };
+}
+function clearForm() { ['fName', 'fPhone', 'fNotes', 'fRef'].forEach(id => { $(id).value = ''; }); document.querySelectorAll('#fProgs .chip,#fGot .chip').forEach(c => c.setAttribute('aria-pressed', 'false')); }
+
+// ---------- chips ----------
+function chips(el, list, on = []) {
+  el.innerHTML = list.map(p => `<button type="button" class="chip" aria-pressed="${on.includes(p)}" data-v="${esc(p)}">${esc(p)}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(c => { c.onclick = () => c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); });
+}
+const picked = id => [...$(id).querySelectorAll('.chip[aria-pressed="true"]')].map(c => c.dataset.v);
+
+// ---------- list ----------
+async function refresh(quiet) {
+  if (!quiet) say('Loading…');
+  await load();
+  fillFilters();
+  draw();
+  if (!quiet) say('');
+}
+function fillFilters() {
+  const rows = data.Requests.rows;
+  const keepS = $('fStatus').value, keepP = $('fProg').value;
+  const byS = s => rows.filter(x => x.obj['status'] === s).length;
+  $('fStatus').innerHTML = `<option value="">All statuses (${rows.length})</option>` + OPEN.map(s => `<option value="${s}">${s} (${byS(s)})</option>`).join('');
+  const progs = data.programs.slice();
+  rows.forEach(x => progList(x.obj['program name']).forEach(p => { if (!progs.some(q => q.toLowerCase() === p.toLowerCase())) progs.push(p); }));
+  const counted = progs.map(p => [p, rows.filter(x => hasProg(x.obj['program name'], p)).length]).sort((a, b) => b[1] - a[1]);
+  $('fProg').innerHTML = `<option value="">All programs</option>` + counted.map(([p, n]) => `<option value="${esc(p)}">${esc(p)} (${n})</option>`).join('');
+  $('fStatus').value = keepS; $('fProg').value = keepP;
+  $('counts').textContent = `${rows.length} open request${rows.length === 1 ? '' : 's'} · ` + OPEN.map(s => `${s} ${byS(s)}`).join(' · ');
+  chips($('fProgs'), data.programs, picked('fProgs'));
+}
+function matches(rows, q) {
+  const lq = q.toLowerCase().trim(), dq = /^\d{4,}$/.test(lq) ? lq : '';
+  return rows.filter(x => {
+    if (dq) return digits(x.obj['whatsapp number']).slice(-dq.length) === dq;
+    const name = String(x.obj['name'] || '').toLowerCase();
+    return name.startsWith(lq) || name.split(/[\s,.]+/).some(w => w.startsWith(lq));
+  });
+}
+function draw() {
+  const s = $('fStatus').value, p = $('fProg').value, q = $('search').value.trim();
+  let rows = data.Requests.rows.slice().reverse();
+  if (s) rows = rows.filter(x => x.obj['status'] === s);
+  if (p) rows = rows.filter(x => hasProg(x.obj['program name'], p));
+  if (q) rows = matches(rows, q);
+  let html = rows.map(x => card(x, false)).join('');
+  if (q) {
+    const a = matches(data.Archive.rows, q).reverse();
+    if (a.length) html += `<p class="hint" style="margin-top:14px">In Archive (${a.length})</p>` + a.slice(0, 30).map(x => card(x, true)).join('');
+  }
+  $('cards').innerHTML = html || '<p class="hint">No one matches.</p>';
+  $('cards').querySelectorAll('.card .head').forEach(h => { h.onclick = () => toggle(h.parentNode); });
+  if (openCard) {
+    const c = [...$('cards').querySelectorAll('.card:not(.arch)')].find(c => c.dataset.key === openCard);
+    if (c) toggle(c, true); else openCard = null;
+  }
+}
+function card(x, arch) {
+  const o = x.obj, ph = digits(o['whatsapp number']);
+  const key = ph + '|' + o['name'];
+  return `<div class="card${arch ? ' arch' : ''}" data-key="${esc(key)}">
+    <div class="head"><div><div class="who">${esc(o['name'] || '(no name)')}</div>
+      <div class="meta">${esc(o['program name'])}${o['gotchas'] ? ' · ' + esc(o['gotchas']) : ''} · …${esc(ph.slice(-4))} · ${esc(fmtDate(o['date']))}${o['reference'] ? ' · Ref: ' + esc(o['reference']) : ''}</div></div>
+      <span class="badge">${esc(arch ? statusShown(o['status']) + ' · Archive' : o['status'])}</span></div>
+    ${o['notes'] ? `<div class="notes">${esc(o['notes'])}</div>` : ''}
+    <div class="btns" style="margin-top:8px">
+      <a class="chip" href="${MSG_LINK}${encodeURIComponent(ph)}&name=${encodeURIComponent(o['name'])}" target="_blank" rel="noopener">Message</a>
+      <a class="chip" href="tel:+91${esc(ph.slice(-10))}">Call</a></div>
+  </div>`;
+}
+function rowByKey(key) { return data.Requests.rows.find(x => digits(x.obj['whatsapp number']) + '|' + x.obj['name'] === key); }
+
+function toggle(c, forceOpen) {
+  if (c.classList.contains('arch')) return;
+  const ex = c.querySelector('.edit');
+  document.querySelectorAll('.card .edit').forEach(e => e.remove());
+  if (ex && !forceOpen) { openCard = null; return; }
+  const x = rowByKey(c.dataset.key);
+  if (!x) return;
+  openCard = c.dataset.key;
+  const o = x.obj, progs = progList(o['program name']);
+  const all = data.programs.slice(); progs.forEach(p => { if (!all.includes(p)) all.push(p); });
+  const e = document.createElement('div');
+  e.className = 'edit';
+  e.innerHTML = `<div class="row"><div><label>Status</label><select class="eStatus">${OPEN.map(s => `<option${s === o['status'] ? ' selected' : ''}>${s}</option>`).join('')}${OPEN.includes(o['status']) ? '' : `<option selected>${esc(o['status'])}</option>`}</select></div>
+      <div><label>Reference</label><input class="eRef" value="${esc(o['reference'])}" autocomplete="off"></div></div>
+    <label>Programs</label><div class="chips eProgs"></div>
+    <label>Gotchas</label><div class="chips eGot"></div>
+    <label>Add a note (dated)</label><input class="eNote" autocomplete="off" placeholder="called, no answer">
+    <div class="btns"><button class="eSave">Save</button></div>
+    <label>Finish the request</label>
+    <div class="eFinWrap"${progs.length > 1 ? '' : ' hidden'}><p class="hint" style="margin:0 0 6px">For which programs? The others stay open.</p><div class="chips eFin"></div></div>
+    <div class="btns"><button class="eDone">Done (Closed)</button><button class="warn eDrop">Drop</button></div>
+    <p class="hint">Done or Drop moves the request to Archive, with the note above if you typed one.</p>`;
+  c.appendChild(e);
+  chips(e.querySelector('.eProgs'), all, progs);
+  chips(e.querySelector('.eGot'), GOTCHAS, progList(o['gotchas']));
+  chips(e.querySelector('.eFin'), progs, progs);
+  e.querySelector('.eSave').onclick = guard(() => save(c.dataset.key, e));
+  e.querySelector('.eDone').onclick = guard(() => finish(c.dataset.key, e, 'Closed'));
+  e.querySelector('.eDrop').onclick = guard(() => finish(c.dataset.key, e, 'Dropped'));
+}
+const val = (e, sel) => e.querySelector(sel).value.trim();
+const pickedIn = (e, sel) => [...e.querySelectorAll(sel + ' .chip[aria-pressed="true"]')].map(c => c.dataset.v);
+
+/** Re-read the sheet and find the same person again, refusing if they moved or changed meanwhile. */
+async function fresh(key, before) {
+  await load();
+  const x = rowByKey(key);
+  if (!x) throw new Error('That person is no longer on Requests (changed elsewhere?). The list is refreshed.');
+  if (JSON.stringify(keep(x.obj)) !== JSON.stringify(before)) throw new Error(`${x.obj['name']} was changed somewhere else meanwhile. The list is refreshed; please check and try again.`);
+  return x;
+}
+
+async function save(key, e) {
+  const x0 = rowByKey(key), before = keep(x0.obj);
+  const obj = keep(x0.obj);
+  obj['status'] = val(e, '.eStatus');
+  const progs = pickedIn(e, '.eProgs');
+  if (!progs.length) throw new Error('Keep at least one program.');
+  obj['program name'] = progs.join(', ');
+  obj['gotchas'] = pickedIn(e, '.eGot').join(', ');
+  obj['reference'] = val(e, '.eRef');
+  const note = val(e, '.eNote');
+  if (note) obj['notes'] = addNote(obj['notes'], note);
+  if (JSON.stringify(obj) === JSON.stringify(before)) throw new Error(`That doesn't change anything for ${before['name']}.`);
+  say('Saving…');
+  try {
+    const x = await fresh(key, before);
+    await commit(writeRow(data.Requests, x.r, obj));
+  } catch (err) { await refresh(true); throw err; }
+  pushUndo({ op: 'edit', phone: digits(before['whatsapp number']), name: before['name'], old: before, label: 'edit ' + before['name'] });
+  await refresh(true);
+  say(`✅ ${before['name']} saved` + (obj['status'] !== before['status'] ? `: ${before['status']} → ${obj['status']}` : '.'), 'ok');
+}
+
+async function finish(key, e, status) {
+  const x0 = rowByKey(key), before = keep(x0.obj), has = progList(before['program name']);
+  const which = has.length > 1 ? pickedIn(e, '.eFin') : has;
+  if (!which.length) throw new Error('Pick which programs to finish.');
+  const left = has.filter(p => !which.includes(p));
+  const note = val(e, '.eNote');
+  const what = left.length ? `${which.join(', ')} for ${before['name']}` : before['name'];
+  if (!confirm(`${status === 'Closed' ? 'Close' : 'Drop'} ${what} and move it to Archive?`)) return;
+  const done = keep(before);
+  done['status'] = status;
+  if (note) done['notes'] = addNote(done['notes'], note);
+  say('Saving…');
+  let x;
+  try { x = await fresh(key, before); } catch (err) { await refresh(true); throw err; }
+  const phone = digits(before['whatsapp number']);
+  if (left.length) {
+    done['program name'] = which.join(', ');
+    const rest = keep(before); rest['program name'] = left.join(', ');
+    await commit([...writeRow(data.Requests, x.r, rest), ...insertRow(data.Archive, done)]);
+    pushUndo({ op: 'split', phone, name: before['name'], old: before, progs: done['program name'], label: `${status.toLowerCase()} ${which.join(', ')} for ${before['name']}` });
+  } else {
+    await commit([...insertRow(data.Archive, done), deleteRow(data.Requests, x.r)]);
+    pushUndo({ op: 'move', phone, name: before['name'], old: before, label: `${status.toLowerCase()} ${before['name']}` });
+    openCard = null;
+  }
+  await refresh(true);
+  say(`${status === 'Closed' ? '✅' : '🚫'} ${what} → ${status}, moved to Archive.` + (left.length ? ` Still open: ${left.join(', ')}.` : ''), 'ok');
+}
+
+const guard = fn => async (...a) => { try { await fn(...a); } catch (err) { say('⚠️ ' + err.message + '\nNothing was saved.', 'err'); } };
+
+// ---------- start ----------
+async function start() {
+  const cid = clientId();
+  if (!cid) { $('setup').hidden = false; return; }
+  await loadGis();
+  tokenClient = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: SCOPES, callback: () => {} });
+  const saved = JSON.parse(sessionStorage.getItem('hyTracker.token') || 'null');
+  if (saved && Date.now() < saved.until) { token = saved; return signedIn(); }
+  $('signin').hidden = false;
+}
+async function signedIn() {
+  $('signin').hidden = true; $('signout').hidden = false;
+  say('Finding ' + SHEET_NAME + '…');
+  await findSheet();
+  await refresh();
+  chips($('fGot'), GOTCHAS);
+  $('add').hidden = false; $('list').hidden = false;
+  showUndo();
+}
+$('saveCid').onclick = guard(async () => {
+  const v = $('cid').value.trim();
+  if (!/\.apps\.googleusercontent\.com$/.test(v)) return say('That doesn\'t look like a client ID (it ends in .apps.googleusercontent.com).', 'err');
+  localStorage.setItem('formMaker.clientId', v);
+  $('setup').hidden = true; say('');
+  await start();
+});
+$('signBtn').onclick = guard(async () => { await getToken(localStorage.getItem('hyTracker.allowed') ? '' : 'consent'); localStorage.setItem('hyTracker.allowed', '1'); await signedIn(); });
+$('signoutLink').onclick = ev => {
+  ev.preventDefault();
+  if (token) google.accounts.oauth2.revoke(token.value, () => {});
+  token = null; sessionStorage.removeItem('hyTracker.token'); localStorage.removeItem('hyTracker.allowed'); localStorage.removeItem('hyTracker.undo');
+  location.reload();
+};
+$('addBtn').onclick = guard(add);
+$('undo').onclick = guard(undo);
+$('reload').onclick = guard(() => refresh());
+$('fStatus').onchange = $('fProg').onchange = () => draw();
+$('search').oninput = () => draw();
+start().catch(err => say(err.message, 'err'));
+</script>
+</body></html>

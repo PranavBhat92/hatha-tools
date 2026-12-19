@@ -2,7 +2,7 @@
   "id": "/hatha-tools/",
   "name": "Hatha Tools",
   "short_name": "Hatha Tools",
-  "description": "Hatha Yoga class tools: posters, WhatsApp messages, invoice PDFs and registration forms.",
+  "description": "Hatha Yoga class tools: posters, WhatsApp messages, invoice PDFs, registration forms and the request tracker.",
   "start_url": "/hatha-tools/",
   "scope": "/hatha-tools/",
   "display": "standalone",
@@ -17,6 +17,7 @@
     { "name": "Poster Maker", "url": "/hatha-tools/poster-maker/", "icons": [{ "src": "/hatha-tools/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Message Maker", "url": "/hatha-tools/message-maker/", "icons": [{ "src": "/hatha-tools/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Invoice PDF Maker", "url": "/hatha-tools/invoice-pdf-maker/", "icons": [{ "src": "/hatha-tools/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Form Maker", "url": "/hatha-tools/form-maker/", "icons": [{ "src": "/hatha-tools/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Form Maker", "url": "/hatha-tools/form-maker/", "icons": [{ "src": "/hatha-tools/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "HY Tracker", "url": "/hatha-tools/hy-tracker/", "icons": [{ "src": "/hatha-tools/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

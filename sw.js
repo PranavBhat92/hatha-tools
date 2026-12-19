@@ -2,12 +2,12 @@
 // also opens offline). Pages are fetched from the network first, so a new
 // publish shows up on the next online visit; the cached copy is used only
 // when the network fails or is slower than a few seconds.
-// Only same-site GET requests are handled: Google sign-in, Drive and Forms
-// calls (Form Maker) and WhatsApp links always go straight to the network.
-const CACHE = 'hatha-tools-v1';
+// Only same-site GET requests are handled: Google sign-in, Drive, Forms and Sheets
+// calls (Form Maker, HY Tracker) and WhatsApp links always go straight to the network.
+const CACHE = 'hatha-tools-v2';
 const BASE = '/hatha-tools/';
 const PRECACHE = [
-  '', 'poster-maker/', 'message-maker/', 'invoice-pdf-maker/', 'form-maker/',
+  '', 'poster-maker/', 'message-maker/', 'invoice-pdf-maker/', 'form-maker/', 'hy-tracker/',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
 ].map(p => BASE + p);
 
