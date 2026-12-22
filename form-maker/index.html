@@ -120,7 +120,7 @@ button:disabled{opacity:.5;cursor:default}
   </div>
   <div class="pastbox" id="pastBox" hidden><span id="pastText"></span><button class="ghost" id="archivePast">Archive them</button></div>
   <div id="forms" style="margin-top:10px"></div>
-  <p class="hint">Newest first. Archive closes a form and moves it, with its responses sheet, to <b>Archive/&lt;year&gt;/&lt;month&gt;</b> inside Registration Docs (folders are made if missing). <a href="#" id="reload">Refresh</a></p>
+  <p class="hint">Newest first. Archive closes a form and moves it, with its responses sheet wherever that is, to <b>Archive/&lt;year&gt;/&lt;month&gt;</b> inside Registration Docs (folders are made if missing). <a href="#" id="reload">Refresh</a></p>
 </section>
 
 <p id="status"></p>
@@ -543,17 +543,33 @@ async function setOpen(f, open) {
   f.detail.state = open ? 'open' : 'closed';
 }
 
-// Move the form, and its responses sheet if it sits in the same folder, to another folder.
-async function moveWithSheet(f, to) {
-  await drive(`files/${f.id}?addParents=${to.id}&removeParents=${f.folderId}&fields=id`, { method: 'PATCH', body: '{}' });
-  let note = '';
-  if (f.detail?.sheet) {
-    const sh = await drive(`files/${f.detail.sheet}?fields=parents,trashed`).catch(() => null);
-    if (sh && !sh.trashed && (sh.parents || []).includes(f.folderId)) {
-      await drive(`files/${f.detail.sheet}?addParents=${to.id}&removeParents=${f.folderId}&fields=id`, { method: 'PATCH', body: '{}' });
-    } else if (sh && !sh.trashed) note = ' Its responses sheet is in another folder, so it stayed where it is.';
+// Move the form and its responses sheet (wherever the sheet is) to another folder.
+// The sheet is the one linked to the form, read fresh from Google; if none is linked,
+// a "<form name> (Responses)" sheet in the form's folder. A sheet that other listed forms
+// also use is left where it is.
+const SHEET = 'application/vnd.google-apps.spreadsheet';
+async function findSheet(f) {
+  const r = await forms(f.id + '?fields=linkedSheetId').catch(() => ({}));
+  if (r.linkedSheetId) {
+    const sh = await drive(`files/${r.linkedSheetId}?fields=id,name,parents,trashed`).catch(() => null);
+    if (sh && !sh.trashed) return sh;
   }
-  return note;
+  const hits = await listAll(`'${f.folderId}' in parents and mimeType = '${SHEET}' and trashed = false and name contains '(Responses)'`, 'id,name,parents');
+  const base = f.name.toLowerCase();
+  return hits.find(h => h.name.toLowerCase() === base + ' (responses)') ||
+         hits.find(h => h.name.toLowerCase().startsWith(base)) || null;
+}
+async function moveWithSheet(f, to) {
+  const sh = await findSheet(f);
+  await drive(`files/${f.id}?addParents=${to.id}&removeParents=${f.folderId}&fields=id`, { method: 'PATCH', body: '{}' });
+  if (!sh) return ' No responses sheet was found for it.';
+  const shared = [...(lists.cur || []), ...(lists.arc || [])].some(o => o !== f && o.detail?.sheet === sh.id);
+  if (shared) return ` Its responses sheet "${sh.name}" is shared with other forms, so it stayed where it is.`;
+  const from = (sh.parents || []).filter(p => p !== to.id).join(',');
+  if ((sh.parents || []).includes(to.id) && !from) return '';
+  await drive(`files/${sh.id}?addParents=${to.id}${from ? '&removeParents=' + from : ''}&fields=id`, { method: 'PATCH', body: '{}' });
+  if (f.detail) f.detail.sheet = sh.id;
+  return ` Its responses sheet "${sh.name}" moved with it.`;
 }
 
 function monthFolderOf(f) {
