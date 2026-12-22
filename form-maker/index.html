@@ -59,6 +59,13 @@ button:disabled{opacity:.5;cursor:default}
 .person:first-of-type{border-top:0}
 .person div{min-width:0;word-break:break-word}
 .person a{flex:none;font-size:14px;border-radius:8px;padding:5px 10px;border:1px solid var(--accent);color:var(--accent);text-decoration:none}
+.finish{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.finish ol{list-style:none;margin:8px 0 0;padding:0}
+.finish li{margin:0 0 10px}
+.finish li label{display:flex;gap:8px;align-items:flex-start;margin:0;color:var(--ink);font-size:15px}
+.finish li input{width:auto;margin-top:4px;flex:none}
+.finish li input:checked+span{color:var(--muted);text-decoration:line-through}
+.finish .acts{margin:0}
 .pastbox{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;font-size:14px}
 [hidden]{display:none!important}
 .home{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--accent);color:var(--accent);margin-right:10px;vertical-align:middle;text-decoration:none}.home:hover,.home:focus-visible{background:var(--accent);color:var(--card)}.home svg{width:20px;height:20px}
@@ -115,7 +122,7 @@ button:disabled{opacity:.5;cursor:default}
 <section id="out" hidden>
   <h2>Done</h2>
   <div class="links" id="links"></div>
-  <p class="hint">Next, in the form: Responses &gt; Link to Sheets.</p>
+  <div class="finish" id="finish"></div>
 </section>
 
 <section id="list" hidden>
@@ -380,12 +387,29 @@ function showResult(id, responder, folderId, note, links) {
     (note ? `<p class="hint">${esc(note)}</p>` : '') +
     `<p class="hint">Make poster and Make message open those tools with this form's program, dates, timings${responder ? ', registration link' : ''}, language and fee filled in.</p>` +
     `<p class="hint">${$('open').checked && !note ? 'It is open for responses.' : 'It is closed for responses, like the template. Open it in the form when you are ready.'}</p>`;
+  showFinish(id, $('open').checked && !note);
   if (responder) $('copyLink').onclick = async () => {
     try { await navigator.clipboard.writeText(responder); $('copyLink').textContent = 'Copied'; }
     catch { prompt('Copy the link:', responder); }
   };
   $('out').hidden = false;
   $('out').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Settings Google doesn't let Form Maker set (no Forms API field): a reminder to do them by hand.
+function showFinish(id, isOpen) {
+  const edit = `https://docs.google.com/forms/d/${id}/edit`;
+  const step = (html) => `<li><label><input type="checkbox"><span>${html}</span></label></li>`;
+  $('finish').innerHTML =
+    `<h2>Finish setup in the form</h2>` +
+    `<p class="acts"><a href="${edit}#responses" target="_blank" rel="noopener">Open the form's Responses tab</a></p>` +
+    `<ol>` +
+    step(`<b>Link a responses sheet:</b> Responses tab &gt; <b>Link to Sheets</b>. People and Archive use this sheet.`) +
+    step(`<b>Email for new responses:</b> Responses tab &gt; three dots (&#8942;) &gt; <b>Get email notifications for new responses</b>.`) +
+    step(`<b>Maximum responses:</b> <b>Published</b> (top right) &gt; <b>Set close date or response limit</b> &gt; <b>After a number of responses</b>, enter the number, Save.` +
+      (isOpen ? '' : ' This shows only once the form is open for responses, so do it after opening it.')) +
+    `</ol>` +
+    `<p class="hint">Google doesn't let outside tools change these, so they are done in the form each time. They are easiest on a computer; on a phone, if a menu is missing, turn on Chrome's "Desktop site". The ticks are only for you and are not saved.</p>`;
 }
 
 // ---------- my forms (list, open/close, archive, restore, trash) ----------
