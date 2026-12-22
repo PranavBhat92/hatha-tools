@@ -349,7 +349,9 @@ async function make() {
     }
     rememberTimes();
     lists = {};
-    showResult(copy.id, made.responderUri, folder.id, note);
+    const made2 = { ...current.form, info: { ...current.form.info, title }, items: [{ ...current.item, description: details }, ...(current.form.items || []).slice(1)] };
+    const links = toolLinks(made2, $('d1').value, $('d2').value || $('d1').value, made.responderUri);
+    showResult(copy.id, made.responderUri, folder.id, note, links);
     say('');
   } catch (e) {
     say('Stopped: ' + e.message, 'err');
@@ -366,14 +368,17 @@ function rememberTimes() {
   localStorage.setItem('formMaker.times', JSON.stringify(times.slice(0, 8)));
 }
 
-function showResult(id, responder, folderId, note) {
+function showResult(id, responder, folderId, note, links) {
   const L = $('links');
   L.innerHTML =
+    `<p class="acts" style="margin:0 0 8px"><a href="${esc(links.poster)}" target="_blank" rel="noopener">Make poster</a>` +
+    `<a href="${esc(links.message)}" target="_blank" rel="noopener">Make message</a></p>` +
     `<a href="https://docs.google.com/forms/d/${id}/edit" target="_blank" rel="noopener">Open the new form (edit)</a>` +
     (responder ? `<a href="${esc(responder)}" target="_blank" rel="noopener">Registration link (what people open)</a>
       <button class="ghost" id="copyLink">Copy registration link</button>` : '') +
     `<a href="https://drive.google.com/drive/folders/${folderId}" target="_blank" rel="noopener">Open the Drive folder</a>` +
     (note ? `<p class="hint">${esc(note)}</p>` : '') +
+    `<p class="hint">Make poster and Make message open those tools with this form's program, dates, timings${responder ? ', registration link' : ''}, language and fee filled in.</p>` +
     `<p class="hint">${$('open').checked && !note ? 'It is open for responses.' : 'It is closed for responses, like the template. Open it in the form when you are ready.'}</p>`;
   if (responder) $('copyLink').onclick = async () => {
     try { await navigator.clipboard.writeText(responder); $('copyLink').textContent = 'Copied'; }
@@ -489,8 +494,9 @@ async function loadDetails(list) {
   const worker = async () => {
     for (let f; (f = todo.shift());) {
       try {
-        const r = await forms(f.id + '?fields=responderUri,linkedSheetId,publishSettings');
-        f.detail = { link: r.responderUri, sheet: r.linkedSheetId || '',
+        const r = await forms(f.id + '?fields=responderUri,linkedSheetId,publishSettings,info(title),items(title,description)');
+        const ds = f.dates ? [iso(f.dates.start), iso(f.dates.end)] : ['', ''];
+        f.detail = { link: r.responderUri, sheet: r.linkedSheetId || '', tools: toolLinks(r, ds[0], ds[1], r.responderUri),
           state: !r.publishSettings ? 'legacy' : (r.publishSettings.publishState?.isPublished && r.publishSettings.publishState?.isAcceptingResponses ? 'open' : 'closed') };
       } catch (e) { f.detail = { error: e.message }; }
       f.loading = false; drawCard(f);
@@ -533,6 +539,7 @@ function drawCard(f) {
     <div class="acts">
       <a href="https://docs.google.com/forms/d/${f.id}/edit" target="_blank" rel="noopener">Edit</a>
       ${d.link ? b('copy', 'Copy link') : ''}
+      ${d.tools ? `<a href="${esc(d.tools.poster)}" target="_blank" rel="noopener">Make poster</a><a href="${esc(d.tools.message)}" target="_blank" rel="noopener">Make message</a>` : ''}
       ${f.detail ? `<a href="${d.sheet ? `https://docs.google.com/spreadsheets/d/${d.sheet}/edit` : `https://docs.google.com/forms/d/${f.id}/edit#responses`}" target="_blank" rel="noopener">${d.sheet ? 'Responses sheet' : 'Responses'}</a>` : ''}
       ${f.detail ? b('people', f.showPeople ? 'Hide people' : 'People') : ''}
       ${d.state === 'open' ? b('close', 'Close') : d.state === 'closed' ? b('open', 'Open') : ''}
@@ -708,6 +715,54 @@ async function archivePast() {
     }
     say(`Archived ${past.length} form${past.length > 1 ? 's' : ''}.` + (notes.length ? '\n' + notes.join('\n') : ''), 'ok');
   } finally { $('archivePast').disabled = false; }
+}
+
+// ---------- links that fill Poster Maker and Message Maker from a form ----------
+// Both read the same #-fragment (never sent to any server): prog, d1, d2 (YYYY-MM-DD),
+// time, lang, fee, form (registration link), title, headline. A tool ignores keys it
+// doesn't use; Message Maker keeps its own #to=/&name= recipient keys separate.
+const SITE = 'https://pranavbhat92.github.io/hatha-tools/';
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// "Learn Angamardana (31st Dec - 3rd Jan)" -> headline "Learn Angamardana", program "Angamardana".
+function programName(title) {
+  const headline = title.replace(/\s*\([^()]*\)\s*$/, '').trim();
+  return { headline, name: headline.replace(/^learn\s+/i, '').trim() || headline };
+}
+// Lines like "Timings: 6:30 AM - 9:30 AM", "Language: English", "Fee: ₹750" in Program Details
+// (item 0). For "Learn" programs the fee sits in the Program Registration section instead.
+function formFacts(form) {
+  const items = form.items || [];
+  const out = { time: [], lang: '', fee: '' };
+  const lines = String(items[0]?.description || '').split('\n');
+  const clean = v => v.replace(/[*_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const money = v => (v.match(/₹\s*([\d,]+)|rs\.?\s*([\d,]+)|^\s*([\d,]{3,})\b/i) || []).slice(1).find(Boolean) || '';
+  lines.forEach((line, i) => {
+    const m = line.match(/^\s*[*_]*\s*([^:]{2,30}?)\s*[*_]*\s*:\s*(.*)$/);
+    if (!m) return;
+    const label = m[1].toLowerCase();
+    let val = clean(m[2]);
+    if (!val && lines[i + 1] && !/:/.test(lines[i + 1])) val = clean(lines[i + 1]);
+    if (!val || val.includes('___')) return;
+    if (/timing|time|ಸಮಯ/.test(label)) out.time.push(val);
+    else if (/language|ಭಾಷೆ/.test(label)) out.lang = out.lang || val;
+    else if (/fee|ಶುಲ್ಕ/.test(label)) out.fee = out.fee || money(val);
+  });
+  if (!out.fee) {
+    const reg = items.find(it => /registration|ನೋಂದಣಿ/i.test(it.title || '') && /₹/.test(it.description || ''));
+    if (reg) out.fee = money(reg.description);
+  }
+  return { time: out.time.join(' & '), lang: out.lang, fee: out.fee.replace(/,/g, '') };
+}
+function toolLinks(form, d1, d2, link) {
+  const title = (form.info && form.info.title) || '';
+  const { headline, name } = programName(title);
+  const f = formFacts(form);
+  const p = new URLSearchParams();
+  const put = (k, v) => { if (v) p.set(k, v); };
+  put('prog', name); put('d1', d1); put('d2', d2); put('time', f.time); put('title', title);
+  const poster = SITE + 'poster-maker/#' + p.toString();
+  put('lang', f.lang); put('fee', f.fee); put('form', link); put('headline', headline);
+  return { poster, message: SITE + 'message-maker/#' + p.toString() };
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }

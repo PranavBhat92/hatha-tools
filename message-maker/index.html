@@ -159,6 +159,7 @@ details[open] summary{margin-bottom:12px}
   </div>
 
   <div class="msgs">
+    <div id="fromForm" class="to" hidden><p></p><button id="fromOk" type="button">OK</button></div>
     <div id="to" class="to" hidden><p>WhatsApp button sends to <b id="toWho"></b></p><button id="toClear" type="button">Clear</button></div>
     <div class="tabs" role="group" aria-label="Message language">
       <button type="button" data-lang="en">English</button>
@@ -372,6 +373,42 @@ function readTo(){
   $('to').hidden=!TO;
   if(TO){const pretty='+'+TO.num;$('toWho').textContent=TO.name?`${TO.name} (${pretty})`:pretty}
 }
+/* ---------- filled from a registration form (Form Maker's "Make message" link) ----------
+   #prog=<name>&d1=YYYY-MM-DD&d2=YYYY-MM-DD&time=..&lang=..&fee=..&form=<link>&title=<form title>
+   Picks (or adds) that program and fills dates, time, language, fee and the form link,
+   then drops these keys from the link (a #to=/&name= recipient stays) so a reload
+   doesn't undo later edits. Anything missing from the link is left as it was. */
+const FROM_KEYS=['prog','d1','d2','time','lang','fee','form','title','headline'];
+let fromForm='';
+function showFrom(){if(!fromForm)return;
+  $('fromForm').querySelector('p').textContent=`Filled in from the form "${fromForm}": program, dates, time, language, fee and form link. Check them on the left.`;$('fromForm').hidden=false}
+function fromLink(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(!h.has('prog'))return;
+  const g=k=>(h.get(k)||'').trim();
+  const norm=t=>t.toLowerCase().replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const name=g('prog');
+  if(name){
+    let i=S.progs.findIndex(p=>norm(p.name||'')===norm(name));
+    if(i<0){S.progs.push({name,nameKn:'',emoji:'🙏',headline:g('headline')||`Learn ${name}`,headlineKn:'',kind:'program',fee:'',feeNote:''});i=S.progs.length-1}
+    S.cur=i;
+    if(g('fee'))S.progs[i].fee=g('fee').replace(/^₹\s*/,'');
+  }
+  if(/^\d{4}-\d\d-\d\d$/.test(g('d1'))){
+    S.ev.d1=g('d1');S.ev.d2=/^\d{4}-\d\d-\d\d$/.test(g('d2'))&&g('d2')>=g('d1')?g('d2'):g('d1');fillDates();
+  }
+  if(g('time'))S.ev.time=g('time');
+  if(g('form'))S.ev.form=g('form');
+  const l=g('lang').toLowerCase();
+  if(l){const en=/english|ಇಂಗ್ಲಿಷ್/.test(l),kn=/kannada|ಕನ್ನಡ/.test(l),hi=/hindi|ಹಿಂದಿ/.test(l);
+    const v=en&&kn?'English & Kannada|ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡ':kn?'Kannada|ಕನ್ನಡ':hi?'Hindi|ಹಿಂದಿ':en?'English|ಇಂಗ್ಲಿಷ್':'';
+    if(v)S.ev.lang=v;}
+  fromForm=g('title')||name;
+  for(const k of FROM_KEYS)h.delete(k);
+  const rest=h.toString();
+  history.replaceState(null,'',location.pathname+location.search+(rest?'#'+rest:''));
+  save();
+}
 const S={progs:structuredClone(PROGRAMS),cur:0,ev:{...EVENT},set:{...SETTINGS},view:'en',pick:{}};
 
 function load(){try{const s=JSON.parse(localStorage.getItem('message-maker')||'{}');
@@ -573,7 +610,9 @@ function init(){
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.view=b.dataset.lang;update()});
   $('imgAdd').onchange=e=>{addImages([...e.target.files]);e.target.value=''};
   $('toClear').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);readTo();render()};
-  addEventListener('hashchange',()=>{readTo();render()});
+  addEventListener('hashchange',()=>{fromForm='';fromLink();if(fromForm){fillProg();fillEvent();showFrom()}readTo();render()});
+  fromLink();showFrom();
+  $('fromOk').onclick=()=>{$('fromForm').hidden=true};
   readTo();
   fillProg();fillEvent();fillSettings();render();loadImages();
 }

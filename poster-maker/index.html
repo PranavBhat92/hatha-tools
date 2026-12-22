@@ -40,6 +40,8 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15p
 details[open] summary{margin-bottom:12px}
 .small{font-size:13px;color:var(--muted)}
 [hidden]{display:none!important}
+.from{margin-top:10px;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px}
+.from p{margin:0;flex:1;font-size:14px}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px}
 .thumbs:empty{display:none}
 .thumb{position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--bg);padding:0;flex:none;cursor:pointer}
@@ -52,6 +54,7 @@ details[open] summary{margin-bottom:12px}
 <div class="wrap">
   <div class="preview">
     <h1 class="app"><a class="home" href="https://pranavbhat92.github.io/hatha-tools/" title="All tools" aria-label="All tools (home)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a>Hatha Yoga Poster Maker</h1>
+    <div id="fromForm" class="from" hidden><p></p><button id="fromOk" type="button" class="link">OK</button></div>
     <canvas id="cv" width="1280" height="1600" style="margin-top:10px"></canvas>
     <p class="hint">Tip: drag the photo on the poster to move it.</p>
   </div>
@@ -123,8 +126,33 @@ function save(){try{localStorage.setItem('poster-maker',JSON.stringify({who:S.wh
 function b64buf(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer}
 function img(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
 
+/* ---------- filled from a registration form (Form Maker's "Make poster" link) ----------
+   #prog=<name>&d1=YYYY-MM-DD&d2=YYYY-MM-DD&time=<timings>&title=<form title>
+   Replaces the program lines with that one program, then clears the link so a reload
+   doesn't undo later edits. Contact, venue and photo stay as they are. */
+const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function shortDates(d1,d2){   // "27-30 Oct", "31 Dec - 3 Jan", "19 Dec"
+  const p=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?{y:+m[1],m:+m[2]-1,d:+m[3]}:null};
+  const a=p(d1),b=p(d2);if(!a)return '';
+  if(!b||(b.y===a.y&&b.m===a.m&&b.d<=a.d)||b.y*12+b.m<a.y*12+a.m)return `${a.d} ${MON3[a.m]}`;
+  return b.m===a.m&&b.y===a.y?`${a.d}-${b.d} ${MON3[a.m]}`:`${a.d} ${MON3[a.m]} - ${b.d} ${MON3[b.m]}`;
+}
+let fromForm='';
+function showFrom(){if(!fromForm)return;
+  $('fromForm').querySelector('p').textContent=`Filled in from the form "${fromForm}". Check the lines below; you can still edit them.`;$('fromForm').hidden=false}
+function fromLink(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(!h.has('prog'))return;
+  const name=(h.get('prog')||'').trim(),dates=shortDates(h.get('d1'),h.get('d2'))||(h.get('dates')||'').trim();
+  S.progs=[{name,dates,time:(h.get('time')||'').trim()}];
+  fromForm=(h.get('title')||name).trim();
+  history.replaceState(null,'',location.pathname+location.search);
+  save();
+}
 async function init(){
-  load();
+  load();fromLink();
+  showFrom();$('fromOk').onclick=()=>{$('fromForm').hidden=true};
+  addEventListener('hashchange',()=>{fromForm='';fromLink();if(fromForm&&ready){showFrom();buildForm();draw()}});
   const specs=[['r','400','normal'],['i','400','italic'],['b','700','normal'],['bi','700','italic']];
   await Promise.all(specs.map(async([k,w,st])=>{const f=new FontFace('MW',b64buf(FONTS[k]),{weight:w,style:st});await f.load();document.fonts.add(f)}));
   [tag,sample]=await Promise.all([img('data:image/png;base64,'+TAG),img('data:image/jpeg;base64,'+SAMPLE)]);
