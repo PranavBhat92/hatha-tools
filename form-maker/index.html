@@ -54,6 +54,11 @@ button:disabled{opacity:.5;cursor:default}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .acts a,.acts button{font:inherit;font-size:14px;font-weight:500;border-radius:8px;padding:5px 10px;border:1px solid var(--accent);background:transparent;color:var(--accent);text-decoration:none;cursor:pointer}
 .acts button.del{border-color:var(--warn);color:var(--warn)}
+.people{margin:10px 0 4px;border-left:3px solid var(--line);padding-left:10px}
+.person{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+.person:first-of-type{border-top:0}
+.person div{min-width:0;word-break:break-word}
+.person a{flex:none;font-size:14px;border-radius:8px;padding:5px 10px;border:1px solid var(--accent);color:var(--accent);text-decoration:none}
 .pastbox{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;font-size:14px}
 [hidden]{display:none!important}
 .home{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--accent);color:var(--accent);margin-right:10px;vertical-align:middle;text-decoration:none}.home:hover,.home:focus-visible{background:var(--accent);color:var(--card)}.home svg{width:20px;height:20px}
@@ -529,10 +534,11 @@ function drawCard(f) {
       <a href="https://docs.google.com/forms/d/${f.id}/edit" target="_blank" rel="noopener">Edit</a>
       ${d.link ? b('copy', 'Copy link') : ''}
       ${f.detail ? `<a href="${d.sheet ? `https://docs.google.com/spreadsheets/d/${d.sheet}/edit` : `https://docs.google.com/forms/d/${f.id}/edit#responses`}" target="_blank" rel="noopener">${d.sheet ? 'Responses sheet' : 'Responses'}</a>` : ''}
+      ${f.detail ? b('people', f.showPeople ? 'Hide people' : 'People') : ''}
       ${d.state === 'open' ? b('close', 'Close') : d.state === 'closed' ? b('open', 'Open') : ''}
       ${f.archived ? b('restore', 'Restore') : b('archive', 'Archive')}
       ${b('trash', 'Trash', 'del')}
-    </div>`;
+    </div>${f.showPeople ? peopleHtml(f) : ''}`;
 }
 
 const findForm = id => [...(lists.cur || []), ...(lists.arc || [])].find(f => f.id === id);
@@ -601,6 +607,12 @@ async function archiveOne(f) {
 
 async function act(what, id, btn) {
   const f = findForm(id); if (!f) return;
+  if (what === 'people') {
+    f.showPeople = !f.showPeople;
+    if (f.showPeople && !f.people) { f.people = { loading: true }; drawCard(f); await loadPeople(f).catch(e => { f.people = { error: e.message }; }); }
+    drawCard(f);
+    return;
+  }
   if (what === 'copy') {
     try { await navigator.clipboard.writeText(f.detail.link); btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy link', 1500); }
     catch { prompt('Copy the link:', f.detail.link); }
@@ -634,6 +646,52 @@ async function act(what, id, btn) {
       drawList(); say(`"${f.name}" is in the Drive trash.`, 'ok');
     }
   } finally { btn.disabled = false; }
+}
+
+// ---------- people who registered (read from the responses sheet, only when asked) ----------
+const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets/';
+const MSG_LINK = 'https://pranavbhat92.github.io/hatha-tools/message-maker/#to=';
+async function sheetsApi(path) {
+  try { return await api(SHEETS + path); }
+  catch (e) {
+    throw new Error(/sheets.*(not been used|disabled)/i.test(e.message)
+      ? 'The Google Sheets API is off in the Hatha Tools Cloud project. Turn it on, then try again.' : e.message);
+  }
+}
+async function loadPeople(f) {
+  const sh = await findSheet(f);
+  if (!sh) { f.people = { none: true }; return; }
+  const meta = await sheetsApi(sh.id + '?fields=sheets.properties.title');
+  const tabs = meta.sheets.map(x => x.properties.title);
+  const tab = tabs.find(t => /^form responses/i.test(t)) || tabs[0];
+  const r = await sheetsApi(sh.id + '/values/' + encodeURIComponent(`'${tab.replace(/'/g, "''")}'`));
+  const [head = [], ...rows] = r.values || [];
+  const H = head.map(h => String(h).toLowerCase());
+  const col = (want, not) => H.findIndex(h => want.test(h) && !(not && not.test(h)));
+  const skip = /father|mother|parent|guardian|emergency|spouse|refer|program|batch|email|user ?name/;
+  let iName = col(/full name/, skip); if (iName < 0) iName = col(/name|ಹೆಸರು/, skip);
+  const iFirst = col(/first name/), iLast = col(/last name|surname/);
+  const iWa = col(/whats ?app/, /emergency/);
+  const iPh = col(/contact|phone|mobile|ಸಂಖ್ಯೆ/, /whats ?app|emergency|email/);
+  const iTs = col(/timestamp/);
+  const num = v => String(v || '').replace(/\D/g, '');
+  f.people = { sheet: sh, list: rows.filter(x => x.some(Boolean)).map(x => {
+    const name = iFirst >= 0 && iName < 0 ? [x[iFirst], x[iLast]].filter(Boolean).join(' ') : (x[iName] || '');
+    const wa = iWa >= 0 ? num(x[iWa]) : '', ph = iPh >= 0 ? num(x[iPh]) : '';
+    return { name: String(name).trim(), phone: wa.length >= 10 ? wa : ph, when: iTs >= 0 ? String(x[iTs] || '').split(' ')[0] : '' };
+  }) };
+}
+function peopleHtml(f) {
+  const p = f.people || {};
+  if (p.loading) return '<div class="people"><p class="hint">Reading the responses sheet…</p></div>';
+  if (p.error) return `<div class="people"><p class="hint" style="color:var(--warn)">${esc(p.error)}</p></div>`;
+  if (p.none) return '<div class="people"><p class="hint">No responses sheet yet. In the form: Responses &gt; Link to Sheets.</p></div>';
+  const sheetLink = `<a href="https://docs.google.com/spreadsheets/d/${p.sheet.id}/edit" target="_blank" rel="noopener">open the sheet</a>`;
+  if (!p.list.length) return `<div class="people"><p class="hint">Nobody has registered yet (${sheetLink}).</p></div>`;
+  return `<div class="people"><p class="hint" style="margin:0 0 4px">${p.list.length} registered (${sheetLink}).</p>` +
+    p.list.map(x => `<div class="person"><div><b>${esc(x.name || 'No name')}</b><br><span class="meta">${esc(x.phone || 'no number')}${x.when ? ' · ' + esc(x.when) : ''}</span></div>` +
+      (x.phone ? `<a href="${MSG_LINK}${encodeURIComponent(x.phone)}&name=${encodeURIComponent(x.name)}" target="_blank" rel="noopener">Message</a>` : '') + '</div>').join('') +
+    '</div>';
 }
 
 async function archivePast() {
