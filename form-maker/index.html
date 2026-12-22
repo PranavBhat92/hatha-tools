@@ -40,12 +40,29 @@ button:disabled{opacity:.5;cursor:default}
 #status.ok{color:var(--ok)}
 .links a{display:block;margin:6px 0}
 .links button{margin-top:6px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;background:transparent;color:var(--accent);border:1px solid var(--accent);padding:9px 12px}
+.tabs button.on{background:var(--accent);color:var(--card)}
+.bar{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.bar select{width:auto}
+.fm{border-top:1px solid var(--line);padding:12px 0 4px}
+.fm:first-child{border-top:0;padding-top:4px}
+.fm h3{font-size:15px;margin:0;word-break:break-word}
+.meta{font-size:13px;color:var(--muted);margin:2px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:4px;border:1px solid currentColor}
+.tag.open{color:var(--ok)}.tag.closed{color:var(--muted)}.tag.past{color:var(--warn)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts a,.acts button{font:inherit;font-size:14px;font-weight:500;border-radius:8px;padding:5px 10px;border:1px solid var(--accent);background:transparent;color:var(--accent);text-decoration:none;cursor:pointer}
+.acts button.del{border-color:var(--warn);color:var(--warn)}
+.pastbox{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;font-size:14px}
 [hidden]{display:none!important}
 .home{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--accent);color:var(--accent);margin-right:10px;vertical-align:middle;text-decoration:none}.home:hover,.home:focus-visible{background:var(--accent);color:var(--card)}.home svg{width:20px;height:20px}
 </style>
 </head><body>
 <main>
 <div class="top"><h1><a class="home" href="https://pranavbhat92.github.io/hatha-tools/" title="All tools" aria-label="All tools (home)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a>Form Maker</h1></div>
+
+<nav class="tabs" id="tabs" hidden><button id="tabNew" class="on">New form</button><button id="tabList">My forms</button></nav>
 
 <section id="setup" hidden>
   <h2>One-time setup</h2>
@@ -94,6 +111,16 @@ button:disabled{opacity:.5;cursor:default}
   <h2>Done</h2>
   <div class="links" id="links"></div>
   <p class="hint">Next, in the form: Responses &gt; Link to Sheets.</p>
+</section>
+
+<section id="list" hidden>
+  <div class="bar">
+    <select id="which" aria-label="Which forms"><option value="cur">Current</option><option value="arc">Archived</option></select>
+    <input id="search" type="search" placeholder="Search by name or folder" autocomplete="off">
+  </div>
+  <div class="pastbox" id="pastBox" hidden><span id="pastText"></span><button class="ghost" id="archivePast">Archive them</button></div>
+  <div id="forms" style="margin-top:10px"></div>
+  <p class="hint">Newest first. Archive closes a form and moves it, with its responses sheet, to <b>Archive/&lt;year&gt;/&lt;month&gt;</b> inside Registration Docs (folders are made if missing). <a href="#" id="reload">Refresh</a></p>
 </section>
 
 <p id="status"></p>
@@ -169,11 +196,14 @@ async function findChild(parentId, name, mime) {
 }
 
 // ---------- templates ----------
-async function loadTemplates() {
-  say('Finding the templates…');
+async function findRegDocs() {
   const r = await drive('files?fields=files(id,name)&q=' + encodeURIComponent(`name = 'Registration Docs' and mimeType = '${FOLDER}' and trashed = false and 'me' in owners`));
   if (!r.files.length) throw new Error('No "Registration Docs" folder found in your Drive.');
   regDocs = r.files[0];
+}
+
+async function loadTemplates() {
+  if (!regDocs) await findRegDocs();
   const tf = await findChild(regDocs.id, 'Templates', FOLDER);
   if (!tf) throw new Error('No "Templates" folder inside Registration Docs.');
   const list = await drive('files?orderBy=name&pageSize=100&fields=files(id,name)&q=' + encodeURIComponent(`'${tf.id}' in parents and mimeType = '${FORM}' and trashed = false`));
@@ -183,7 +213,6 @@ async function loadTemplates() {
     templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
   const last = localStorage.getItem('formMaker.lastTpl');
   if (last && templates.some(t => t.id === last)) { $('tpl').value = last; await pickTemplate(); }
-  say('');
 }
 
 async function pickTemplate() {
@@ -191,14 +220,14 @@ async function pickTemplate() {
   current = null; $('phs').innerHTML = ''; $('details').value = '';
   if (!id) return;
   localStorage.setItem('formMaker.lastTpl', id);
-  say('Reading the template…');
+  if (tab === 'new') say('Reading the template…');
   const f = await forms(id);
   const item = (f.items || [])[0];
   if (!item || !item.textItem) throw new Error('This template has no "Program Details" text at the top.');
   current = { id, form: f, item, baseTitle: f.info.title || '' };
   buildPlaceholders(item.description || '');
   refresh();
-  say('');
+  if (tab === 'new') say('');
 }
 
 // One box for every "___" in the Program Details text.
@@ -314,6 +343,7 @@ async function make() {
       } else note = 'This form type can\'t be opened from here: turn on "Accepting responses" in the form.';
     }
     rememberTimes();
+    lists = {};
     showResult(copy.id, made.responderUri, folder.id, note);
     say('');
   } catch (e) {
@@ -348,6 +378,264 @@ function showResult(id, responder, folderId, note) {
   $('out').scrollIntoView({ behavior: 'smooth' });
 }
 
+// ---------- my forms (list, open/close, archive, restore, trash) ----------
+// Current forms: in the month folders of Registration Docs (not Templates or Archive).
+// Archived forms: anywhere under Registration Docs/Archive (Archive/<year>/<month>).
+let lists = {}, tab = 'new';
+const MONTH_FOLDER = /^(\d{1,2}) \(([A-Za-z]{3})\)$/;
+
+function showTab(t) {
+  tab = t; localStorage.setItem('formMaker.tab', t);
+  $('tabNew').classList.toggle('on', t === 'new'); $('tabList').classList.toggle('on', t === 'list');
+  $('maker').hidden = t !== 'new'; $('out').hidden = t !== 'new' || !$('links').innerHTML;
+  $('list').hidden = t !== 'list';
+  say('');
+  if (t === 'list') guard(() => loadList())();
+}
+
+async function listAll(query, fields) {
+  const out = []; let page = '';
+  do {
+    const r = await drive(`files?pageSize=200&fields=nextPageToken,files(${fields})&q=` + encodeURIComponent(query) + (page ? '&pageToken=' + page : ''));
+    out.push(...r.files); page = r.nextPageToken || '';
+  } while (page);
+  return out;
+}
+const subfolders = id => listAll(`'${id}' in parents and mimeType = '${FOLDER}' and trashed = false`, 'id,name');
+
+async function ensureFolder(parentId, name) {
+  return await findChild(parentId, name, FOLDER) ||
+    await drive('files?fields=id,name', { method: 'POST', body: JSON.stringify({ name, mimeType: FOLDER, parents: [parentId] }) });
+}
+async function ensurePath(names) {   // e.g. ['Archive', '2026', '12 (Dec)'] under Registration Docs
+  let f = regDocs;
+  for (const n of names) f = await ensureFolder(f.id, n);
+  return f;
+}
+
+async function loadList() {
+  const which = $('which').value;
+  if (!lists[which]) {
+    say('Finding your forms…');
+    if (!regDocs) await findRegDocs();
+    const top = await subfolders(regDocs.id);
+    let folders;
+    if (which === 'cur') {
+      folders = [regDocs, ...top.filter(f => !/^(templates|archive)$/i.test(f.name))];
+    } else {
+      const arc = top.find(f => /^archive$/i.test(f.name));
+      folders = [];
+      if (arc) {   // walk Archive, Archive/<year>, Archive/<year>/<month>
+        let level = [arc];
+        for (let d = 0; d < 3 && level.length; d++) {
+          folders.push(...level);
+          const next = [];
+          for (const f of level) next.push(...(await subfolders(f.id)).map(c => ({ ...c, path: (f.path ? f.path + '/' : '') + c.name })));
+          level = next;
+        }
+        arc.path = 'Archive';
+      }
+    }
+    const byId = Object.fromEntries(folders.map(f => [f.id, f]));
+    const found = [];
+    for (let i = 0; i < folders.length; i += 25) {
+      const part = folders.slice(i, i + 25).map(f => `'${f.id}' in parents`).join(' or ');
+      found.push(...await listAll(`(${part}) and mimeType = '${FORM}' and trashed = false`, 'id,name,parents,createdTime'));
+    }
+    lists[which] = found.map(f => {
+      const folder = byId[f.parents.find(p => byId[p])];
+      const o = { id: f.id, name: f.name, created: new Date(f.createdTime), folderId: folder.id,
+        folderName: folder.id === regDocs.id ? 'Registration Docs' : folder.name,
+        folderPath: folder.id === regDocs.id ? '' : (folder.path ? 'Archive/' + folder.path : folder.name),
+        archived: which === 'arc' };
+      if (o.folderPath === 'Archive/Archive') o.folderPath = 'Archive';
+      o.dates = programDates(f.name, o.created);
+      return o;
+    }).sort((a, b) => b.created - a.created);
+    say('');
+  }
+  drawList();
+  loadDetails(lists[which]);
+}
+
+// Dates from a title like "Learn Angamardana (31st Dec - 3rd Jan)" or "(12-13 Dec)".
+function programDates(name, created) {
+  const m = name.match(/\(([^()]*)\)\s*$/) || name.match(/\(([^()]*\d[^()]*)\)/);
+  if (!m) return null;
+  const found = [], nums = [];
+  for (const t of m[1].match(/\d{1,4}|[A-Za-z]+/g) || []) {
+    if (/^\d+$/.test(t)) { if (t.length <= 2) nums.push(+t); continue; }
+    const mi = MONTHS.findIndex(x => x.slice(0, 3).toLowerCase() === t.slice(0, 3).toLowerCase());
+    if (mi >= 0 && t.length >= 3) { nums.splice(0).forEach(d => found.push([d, mi])); }
+  }
+  if (!found.length) return null;
+  let y = created.getFullYear();
+  if (found[0][1] < created.getMonth() - 6) y++;            // made in Dec for a January batch
+  const s = new Date(y, found[0][1], found[0][0]);
+  const l = found[found.length - 1];
+  const e = new Date(l[1] < found[0][1] ? y + 1 : y, l[1], l[0]);
+  return { start: s, end: e };
+}
+function isPast(f) { if (!f.dates) return false; const t = new Date(); t.setHours(0, 0, 0, 0); return f.dates.end < t; }
+
+async function loadDetails(list) {
+  const todo = list.filter(f => !f.detail && !f.loading);
+  todo.forEach(f => f.loading = true);
+  const worker = async () => {
+    for (let f; (f = todo.shift());) {
+      try {
+        const r = await forms(f.id + '?fields=responderUri,linkedSheetId,publishSettings');
+        f.detail = { link: r.responderUri, sheet: r.linkedSheetId || '',
+          state: !r.publishSettings ? 'legacy' : (r.publishSettings.publishState?.isPublished && r.publishSettings.publishState?.isAcceptingResponses ? 'open' : 'closed') };
+      } catch (e) { f.detail = { error: e.message }; }
+      f.loading = false; drawCard(f);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  drawPast();
+}
+
+function shown() {
+  const list = lists[$('which').value] || [];
+  const words = $('search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  return list.filter(f => words.every(w => (f.name + ' ' + f.folderPath).toLowerCase().includes(w)));
+}
+
+function drawList() {
+  const list = shown();
+  $('forms').innerHTML = list.length ? list.map(f => `<div class="fm" id="fm-${f.id}"></div>`).join('')
+    : `<p class="hint">${(lists[$('which').value] || []).length ? 'No form matches the search.' : ($('which').value === 'cur' ? 'No forms in the month folders.' : 'Nothing archived yet.')}</p>`;
+  list.forEach(drawCard);
+  drawPast();
+}
+
+function drawPast() {
+  const past = $('which').value === 'cur' ? (lists.cur || []).filter(isPast) : [];
+  $('pastBox').hidden = !past.length;
+  $('pastText').textContent = `${past.length} form${past.length > 1 ? 's' : ''} with dates that have passed.`;
+}
+
+const dfmt = d => `${d.getDate()} ${mon(d)} ${d.getFullYear()}`;
+function drawCard(f) {
+  const el = document.getElementById('fm-' + f.id); if (!el) return;
+  const d = f.detail || {};
+  const tags = (d.state === 'open' ? '<span class="tag open">Open</span>' : d.state === 'closed' ? '<span class="tag closed">Closed</span>' : '') +
+    (!f.archived && isPast(f) ? '<span class="tag past">Past</span>' : '');
+  const when = f.dates ? (+f.dates.start === +f.dates.end ? dfmt(f.dates.start) : `${dfmt(f.dates.start)} to ${dfmt(f.dates.end)}`) : `made ${dfmt(f.created)}`;
+  const b = (act, label, cls = '') => `<button data-act="${act}" data-id="${f.id}"${cls ? ` class="${cls}"` : ''}>${label}</button>`;
+  el.innerHTML = `<h3>${esc(f.name)}${tags}</h3>
+    <p class="meta">${esc(f.folderPath || f.folderName)} · ${esc(when)}${d.state === 'legacy' ? ' · older form: open or close it in the form' : ''}${d.error ? ' · couldn\'t read it: ' + esc(d.error) : ''}${f.loading || !f.detail ? ' · …' : ''}</p>
+    <div class="acts">
+      <a href="https://docs.google.com/forms/d/${f.id}/edit" target="_blank" rel="noopener">Edit</a>
+      ${d.link ? b('copy', 'Copy link') : ''}
+      ${f.detail ? `<a href="${d.sheet ? `https://docs.google.com/spreadsheets/d/${d.sheet}/edit` : `https://docs.google.com/forms/d/${f.id}/edit#responses`}" target="_blank" rel="noopener">${d.sheet ? 'Responses sheet' : 'Responses'}</a>` : ''}
+      ${d.state === 'open' ? b('close', 'Close') : d.state === 'closed' ? b('open', 'Open') : ''}
+      ${f.archived ? b('restore', 'Restore') : b('archive', 'Archive')}
+      ${b('trash', 'Trash', 'del')}
+    </div>`;
+}
+
+const findForm = id => [...(lists.cur || []), ...(lists.arc || [])].find(f => f.id === id);
+
+async function setOpen(f, open) {
+  await forms(f.id + ':setPublishSettings', { method: 'POST', body: JSON.stringify({
+    publishSettings: { publishState: { isPublished: true, isAcceptingResponses: open } }, updateMask: 'publishState' }) });
+  f.detail.state = open ? 'open' : 'closed';
+}
+
+// Move the form, and its responses sheet if it sits in the same folder, to another folder.
+async function moveWithSheet(f, to) {
+  await drive(`files/${f.id}?addParents=${to.id}&removeParents=${f.folderId}&fields=id`, { method: 'PATCH', body: '{}' });
+  let note = '';
+  if (f.detail?.sheet) {
+    const sh = await drive(`files/${f.detail.sheet}?fields=parents,trashed`).catch(() => null);
+    if (sh && !sh.trashed && (sh.parents || []).includes(f.folderId)) {
+      await drive(`files/${f.detail.sheet}?addParents=${to.id}&removeParents=${f.folderId}&fields=id`, { method: 'PATCH', body: '{}' });
+    } else if (sh && !sh.trashed) note = ' Its responses sheet is in another folder, so it stayed where it is.';
+  }
+  return note;
+}
+
+function monthFolderOf(f) {
+  if (MONTH_FOLDER.test(f.folderName)) return f.folderName;
+  const d = f.dates ? f.dates.start : f.created;
+  return `${d.getMonth() + 1} (${mon(d)})`;
+}
+// Year: from the month folder and when the form was made (a "1 (Jan)" form made in Dec
+// belongs to the next year); without a month folder, from the program dates.
+function archivePathOf(f) {
+  const m = f.folderName.match(MONTH_FOLDER);
+  let y;
+  if (m) {
+    const fm = +m[1] - 1, cm = f.created.getMonth();
+    y = f.created.getFullYear() + (fm < cm - 6 ? 1 : fm > cm + 6 ? -1 : 0);
+  } else y = (f.dates ? f.dates.start : f.created).getFullYear();
+  return ['Archive', String(y), monthFolderOf(f)];
+}
+
+async function archiveOne(f) {
+  if (!f.detail) { f.detail = {}; }
+  if (f.detail.state === 'open') await setOpen(f, false);
+  const to = await ensurePath(archivePathOf(f));
+  const note = await moveWithSheet(f, to);
+  lists.cur = (lists.cur || []).filter(x => x !== f);
+  delete lists.arc;           // read again when you look at Archived
+  return note;
+}
+
+async function act(what, id, btn) {
+  const f = findForm(id); if (!f) return;
+  if (what === 'copy') {
+    try { await navigator.clipboard.writeText(f.detail.link); btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy link', 1500); }
+    catch { prompt('Copy the link:', f.detail.link); }
+    return;
+  }
+  btn.disabled = true;
+  try {
+    if (what === 'open' || what === 'close') {
+      say(what === 'open' ? 'Opening it for responses…' : 'Closing it…');
+      await setOpen(f, what === 'open');
+      drawCard(f); say(`"${f.name}" is ${what === 'open' ? 'open' : 'closed'} for responses.`, 'ok');
+    } else if (what === 'archive') {
+      const path = archivePathOf(f).join('/');
+      if (!confirm(`Archive "${f.name}"?\n\n${f.detail?.state === 'open' ? 'It will be closed for responses, then moved' : 'It will be moved'} with its responses sheet to Registration Docs/${path}.${f.detail?.state === 'legacy' ? '\n\nThis older form can\'t be closed from here: close it in the form if it is still open.' : ''}`)) return;
+      say('Archiving…');
+      const note = await archiveOne(f);
+      drawList(); say(`Archived to ${path}.${note}`, 'ok');
+    } else if (what === 'restore') {
+      const name = monthFolderOf(f);
+      if (!confirm(`Move "${f.name}" back to Registration Docs/${name}? It stays closed.`)) return;
+      say('Restoring…');
+      const to = await ensurePath([name]);
+      const note = await moveWithSheet(f, to);
+      lists.arc = lists.arc.filter(x => x !== f); delete lists.cur;
+      drawList(); say(`Moved back to ${name}.${note}`, 'ok');
+    } else if (what === 'trash') {
+      if (!confirm(`Move "${f.name}" to the Drive trash?\n\nDrive keeps it there for 30 days, then deletes it for good. Its responses sheet is not touched.`)) return;
+      say('Moving it to the trash…');
+      await drive(`files/${f.id}?fields=id`, { method: 'PATCH', body: JSON.stringify({ trashed: true }) });
+      for (const k in lists) lists[k] = lists[k].filter(x => x !== f);
+      drawList(); say(`"${f.name}" is in the Drive trash.`, 'ok');
+    }
+  } finally { btn.disabled = false; }
+}
+
+async function archivePast() {
+  const past = (lists.cur || []).filter(isPast);
+  if (!past.length) return;
+  if (!confirm(`Archive ${past.length === 1 ? 'this form' : `these ${past.length} forms`}? Open ones are closed first.\n\n` + past.map(f => '• ' + f.name).join('\n'))) return;
+  $('archivePast').disabled = true;
+  const notes = [];
+  try {
+    for (let i = 0; i < past.length; i++) {
+      say(`Archiving ${i + 1} of ${past.length}…`);
+      const n = await archiveOne(past[i]); if (n) notes.push(past[i].name + ':' + n);
+      drawList();
+    }
+    say(`Archived ${past.length} form${past.length > 1 ? 's' : ''}.` + (notes.length ? '\n' + notes.join('\n') : ''), 'ok');
+  } finally { $('archivePast').disabled = false; }
+}
+
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { say(e.message, 'err'); } };
 
@@ -363,7 +651,9 @@ async function start() {
 }
 
 async function signedIn() {
-  $('signin').hidden = true; $('maker').hidden = false; $('signout').hidden = false;
+  $('signin').hidden = true; $('tabs').hidden = false; $('signout').hidden = false;
+  await findRegDocs();
+  showTab(localStorage.getItem('formMaker.tab') === 'list' ? 'list' : 'new');
   await loadTemplates();
 }
 
@@ -387,6 +677,13 @@ $('title').oninput = () => { $('title').dataset.touched = $('title').value ? '1'
 $('folder').oninput = () => { $('folder').dataset.touched = $('folder').value ? '1' : ''; };
 $('details').oninput = () => { if (current) current.detailsTouched = true; };
 $('make').onclick = make;
+$('tabNew').onclick = () => showTab('new');
+$('tabList').onclick = () => showTab('list');
+$('which').onchange = guard(() => loadList());
+$('search').oninput = () => drawList();
+$('reload').onclick = e => { e.preventDefault(); lists = {}; guard(() => loadList())(); };
+$('archivePast').onclick = guard(archivePast);
+$('forms').onclick = e => { const b = e.target.closest('button[data-act]'); if (b) guard(act)(b.dataset.act, b.dataset.id, b); };
 start().catch(e => say(e.message, 'err'));
 </script>
 </body></html>
