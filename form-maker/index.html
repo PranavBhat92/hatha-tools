@@ -58,6 +58,8 @@ button:disabled{opacity:.5;cursor:default}
 .person{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
 .person:first-of-type{border-top:0}
 .person div{min-width:0;word-break:break-word}
+.person .info{display:block;font-size:13px;margin-top:3px}
+.person .health{color:var(--warn)}
 .person a{flex:none;font-size:14px;border-radius:8px;padding:5px 10px;border:1px solid var(--accent);color:var(--accent);text-decoration:none}
 .finish{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .finish ol{list-style:none;margin:8px 0 0;padding:0}
@@ -689,6 +691,8 @@ async function sheetsApi(path) {
       ? 'The Google Sheets API is off in the Hatha Tools Cloud project. Turn it on, then try again.' : e.message);
   }
 }
+// Answers that mean "nothing to tell": hidden so only real health notes and programs show.
+const NOTHING = /^(no|none|nil|nothing|na|n\/a|not applicable|no issues?|-+|\.|ಇಲ್ಲ)$/i;
 async function loadPeople(f) {
   const sh = await findSheet(f);
   if (!sh) { f.people = { none: true }; return; }
@@ -706,10 +710,25 @@ async function loadPeople(f) {
   const iPh = col(/contact|phone|mobile|ಸಂಖ್ಯೆ/, /whats ?app|emergency|email/);
   const iTs = col(/timestamp/);
   const num = v => String(v || '').replace(/\D/g, '');
+  const iAge = col(/^\s*(age|ವಯಸ್ಸು)\b|\bage \(/);
+  const iIsha = col(/isha|ಈಶ|ಇಶಾ/, /register|volunteer|willing|how did|hear/);
+  // Health: every "Question [Row]" grid column (the condition checklist), plus free-text
+  // questions about health, such as an "Any other health issues?" box.
+  const health = [];
+  head.forEach((h, i) => {
+    const m = String(h).match(/^(.*?)\s*\[(.+)\]\s*$/);
+    if (m && !/batch|timing|slot|session|day/i.test(m[1])) health.push({ i, label: m[2].trim() });
+    else if (/health|medical|illness|ಆರೋಗ್ಯ/i.test(h) && i !== iIsha) health.push({ i, label: 'Other', free: true });
+  });
   f.people = { sheet: sh, list: rows.filter(x => x.some(Boolean)).map(x => {
     const name = iFirst >= 0 && iName < 0 ? [x[iFirst], x[iLast]].filter(Boolean).join(' ') : (x[iName] || '');
     const wa = iWa >= 0 ? num(x[iWa]) : '', ph = iPh >= 0 ? num(x[iPh]) : '';
-    return { name: String(name).trim(), phone: wa.length >= 10 ? wa : ph, when: iTs >= 0 ? String(x[iTs] || '').split(' ')[0] : '' };
+    const v = i => (i >= 0 ? String(x[i] || '').trim() : '');
+    const isha = v(iIsha);
+    return { name: String(name).trim(), phone: wa.length >= 10 ? wa : ph, when: iTs >= 0 ? String(x[iTs] || '').split(' ')[0] : '',
+      age: v(iAge), isha: NOTHING.test(isha) ? '' : isha,
+      health: health.map(c => ({ ...c, val: v(c.i) })).filter(c => c.val && !NOTHING.test(c.val))
+        .map(c => c.free || /^yes$|^ಹೌದು$/i.test(c.val) ? (c.free ? c.val : c.label) : `${c.label} (${c.val})`) };
   }) };
 }
 function peopleHtml(f) {
@@ -720,7 +739,9 @@ function peopleHtml(f) {
   const sheetLink = `<a href="https://docs.google.com/spreadsheets/d/${p.sheet.id}/edit" target="_blank" rel="noopener">open the sheet</a>`;
   if (!p.list.length) return `<div class="people"><p class="hint">Nobody has registered yet (${sheetLink}).</p></div>`;
   return `<div class="people"><p class="hint" style="margin:0 0 4px">${p.list.length} registered (${sheetLink}).</p>` +
-    p.list.map(x => `<div class="person"><div><b>${esc(x.name || 'No name')}</b><br><span class="meta">${esc(x.phone || 'no number')}${x.when ? ' · ' + esc(x.when) : ''}</span></div>` +
+    p.list.map(x => `<div class="person"><div><b>${esc(x.name || 'No name')}</b>${x.age ? ` <span class="meta">· ${esc(x.age)} yrs</span>` : ''}<br><span class="meta">${esc(x.phone || 'no number')}${x.when ? ' · ' + esc(x.when) : ''}</span>` +
+      (x.isha ? `<span class="info"><b>Isha programs:</b> ${esc(x.isha)}</span>` : '') +
+      (x.health.length ? `<span class="info health"><b>Health:</b> ${x.health.map(esc).join('; ')}</span>` : '') + '</div>' +
       (x.phone ? `<a href="${MSG_LINK}${encodeURIComponent(x.phone)}&name=${encodeURIComponent(x.name)}" target="_blank" rel="noopener">Message</a>` : '') + '</div>').join('') +
     '</div>';
 }
