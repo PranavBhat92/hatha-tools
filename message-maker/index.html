@@ -19,7 +19,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-app
 h1.app{font-size:19px;margin:4px 0 0}
 .form{display:grid;gap:14px;align-content:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px}
-.card h2{font-size:15px;margin:0;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
 label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
 textarea{resize:vertical;min-height:72px}
@@ -70,63 +69,75 @@ details[open] summary{margin-bottom:12px}
     <h1 class="app"><a class="home" href="https://pranavbhat92.github.io/hatha-tools/" title="All tools" aria-label="All tools (home)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a>WhatsApp Message Maker</h1>
 
     <div class="card">
-      <h2>Program</h2>
-      <div class="pick">
-        <select id="prog" aria-label="Program"></select>
-        <button id="addProg" type="button">+ New</button>
-      </div>
-      <div class="row">
-        <label>Name (English) <input id="p_name" type="text"></label>
-        <label>Name (Kannada) <input id="p_nameKn" type="text"></label>
-      </div>
-      <label>Emoji for this program <input id="p_emoji" type="text"></label>
-      <div class="emojis" id="emojis"></div>
-      <div class="row">
-        <label>Announcement headline <input id="p_headline" type="text"></label>
-        <label>Headline (Kannada) <input id="p_headlineKn" type="text"></label>
-      </div>
-      <div class="row">
-        <label>Called a <input id="p_kind" type="text" placeholder="program / workshop"></label>
-        <label>Fee (₹) <input id="p_fee" type="text" inputmode="numeric"></label>
-      </div>
-      <label>Fee also includes (optional) <input id="p_feeNote" type="text" placeholder="e.g. Bhuta Shuddhi kit …"></label>
-      <button id="rmProg" type="button" class="link">Delete this program</button>
+      <details>
+        <summary>Program</summary>
+        <div style="display:grid;gap:12px">
+        <div class="pick">
+          <select id="prog" aria-label="Program"></select>
+          <button id="addProg" type="button">+ New</button>
+        </div>
+        <div class="row">
+          <label>Name (English) <input id="p_name" type="text"></label>
+          <label>Name (Kannada) <input id="p_nameKn" type="text"></label>
+        </div>
+        <label>Emoji for this program <input id="p_emoji" type="text"></label>
+        <div class="emojis" id="emojis"></div>
+        <div class="row">
+          <label>Announcement headline <input id="p_headline" type="text"></label>
+          <label>Headline (Kannada) <input id="p_headlineKn" type="text"></label>
+        </div>
+        <div class="row">
+          <label>Called a <input id="p_kind" type="text" placeholder="program / workshop"></label>
+          <label>Fee (₹) <input id="p_fee" type="text" inputmode="numeric"></label>
+        </div>
+        <label>Fee also includes (optional) <input id="p_feeNote" type="text" placeholder="e.g. Bhuta Shuddhi kit …"></label>
+        <button id="rmProg" type="button" class="link">Delete this program</button>
+        </div>
+      </details>
     </div>
 
     <div class="card">
-      <h2>Dates &amp; time</h2>
-      <div class="row">
-        <label>First day <input id="d1" type="date"></label>
-        <label>Last day <input id="d2" type="date"></label>
-      </div>
-      <p class="small">Picking dates fills in the four lines below. You can still edit them.</p>
-      <div class="row">
-        <label>Dates (English) <input id="e_dates" type="text"></label>
-        <label>Dates (Kannada) <input id="e_datesKn" type="text"></label>
-      </div>
-      <div class="row">
-        <label>Start date (English) <input id="e_start" type="text"></label>
-        <label>Start date (Kannada) <input id="e_startKn" type="text"></label>
-      </div>
-      <label>Time <input id="e_time" type="text" placeholder="6:00 AM - 8:00 AM"></label>
-      <div class="row">
-        <label>Language
-          <select id="e_lang">
-            <option value="English|ಇಂಗ್ಲಿಷ್">English</option>
-            <option value="Kannada|ಕನ್ನಡ">Kannada</option>
-            <option value="Hindi|ಹಿಂದಿ">Hindi</option>
-            <option value="English & Kannada|ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡ">English &amp; Kannada</option>
-          </select>
-        </label>
-        <label>Registration form link <input id="e_form" type="url" placeholder="https://forms.gle/…"></label>
-      </div>
+      <details>
+        <summary>Dates &amp; time</summary>
+        <div style="display:grid;gap:12px">
+        <div class="row">
+          <label>First day <input id="d1" type="date"></label>
+          <label>Last day <input id="d2" type="date"></label>
+        </div>
+        <p class="small">Picking dates fills in the four lines below. You can still edit them.</p>
+        <div class="row">
+          <label>Dates (English) <input id="e_dates" type="text"></label>
+          <label>Dates (Kannada) <input id="e_datesKn" type="text"></label>
+        </div>
+        <div class="row">
+          <label>Start date (English) <input id="e_start" type="text"></label>
+          <label>Start date (Kannada) <input id="e_startKn" type="text"></label>
+        </div>
+        <label>Time <input id="e_time" type="text" placeholder="6:00 AM - 8:00 AM"></label>
+        <div class="row">
+          <label>Language
+            <select id="e_lang">
+              <option value="English|ಇಂಗ್ಲಿಷ್">English</option>
+              <option value="Kannada|ಕನ್ನಡ">Kannada</option>
+              <option value="Hindi|ಹಿಂದಿ">Hindi</option>
+              <option value="English & Kannada|ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡ">English &amp; Kannada</option>
+            </select>
+          </label>
+          <label>Registration form link <input id="e_form" type="url" placeholder="https://forms.gle/…"></label>
+        </div>
+        </div>
+      </details>
     </div>
 
     <div class="card">
-      <h2>Images</h2>
-      <p class="small">Saved only on this phone/browser. Pick one under any message to send it with the text.</p>
-      <div class="thumbs" id="imgList"></div>
-      <label class="btn" style="display:block">+ Add images<input id="imgAdd" type="file" accept="image/*" multiple hidden></label>
+      <details>
+        <summary>Images</summary>
+        <div style="display:grid;gap:12px">
+        <p class="small">Saved only on this phone/browser. Pick one under any message to send it with the text.</p>
+        <div class="thumbs" id="imgList"></div>
+        <label class="btn" style="display:block">+ Add images<input id="imgAdd" type="file" accept="image/*" multiple hidden></label>
+        </div>
+      </details>
     </div>
 
     <div class="card">
