@@ -39,8 +39,10 @@ details[open] summary{margin-bottom:12px}
 .tabs button{flex:1;padding:8px}
 .tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .msgs{display:grid;gap:16px;align-content:start}
-.msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
-.msg h3{margin:0;font-size:16px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:block}
+.msg>summary{font-size:16px;font-weight:600;color:var(--accent);list-style-position:inside}
+.msg[open]>summary{margin-bottom:0}
+.msg>div.body{display:grid;gap:10px;margin-top:10px}
 .bubble{background:var(--bubble);color:var(--bubble-ink);border-radius:10px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
 .bubble .q{display:block;border-left:3px solid var(--quote);padding-left:8px}
 .bubble code{font-family:ui-monospace,Menlo,Consolas,monospace}
@@ -466,16 +468,19 @@ function values(){
     time:x(S.ev.time)??blank('time'),form:x(S.ev.form)??blank('form link'),lang,langKn,
     ...Object.fromEntries(Object.keys(SETTINGS).map(k=>[k,x(S.set[k])??blank(k)]))};
 }
+/* Messages start collapsed; the ones opened stay open while the page is in use (not saved). */
+const OPEN=new Set();
 function render(){
   const v=values(),box=$('msgs');box.innerHTML='';
   for(const t of TEMPLATES){
     if(S.view!=='all'&&t.lang!==S.view)continue;
     const text=t.text(v).split('\n').map(l=>l.trimEnd()).join('\n');
-    const d=document.createElement('div');d.className='msg';
+    const d=document.createElement('details');d.className='msg';d.open=OPEN.has(t.id);
+    d.ontoggle=()=>{if(d.open)OPEN.add(t.id);else OPEN.delete(t.id)};
     const img=IMGS.find(i=>i.id===S.pick[t.id]);
-    d.innerHTML=`<h3></h3><p class="small"></p><div class="imgpick"></div><div class="bubble"></div>
-      <div class="acts"><button type="button" class="primary share">Share</button><button type="button" class="copy">Copy text</button><a class="btn" target="_blank" rel="noopener">WhatsApp</a></div>`;
-    d.querySelector('h3').textContent=t.title;d.querySelector('.small').textContent=t.when;
+    d.innerHTML=`<summary></summary><div class="body"><p class="small"></p><div class="imgpick"></div><div class="bubble"></div>
+      <div class="acts"><button type="button" class="primary share">Share</button><button type="button" class="copy">Copy text</button><a class="btn" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
+    d.querySelector('summary').textContent=t.title;d.querySelector('.small').textContent=t.when;
     const pk=d.querySelector('.imgpick');
     if(IMGS.length){
       const opt=(id,html,label)=>{const b=document.createElement('button');b.type='button';b.className='thumb'+(id?'':' none');
