@@ -277,14 +277,6 @@ ${v.form}
 {id:'reminderKn',lang:'kn',title:'Reminder with guidelines (Kannada)',when:'Send to all participants one day before the program. Pick an image to go with it.',
  text:v=>WELCOME_KN(v)+'\n\n'+GUIDE_KN(v)},
 
-{id:'welcome',lang:'en',title:'Reminder only',when:'The short reminder (welcome, date and time) on its own, e.g. as an image caption.',text:WELCOME},
-
-{id:'welcomeKn',lang:'kn',title:'Reminder only (Kannada)',when:'The short reminder (welcome, date and time) on its own, e.g. as an image caption.',text:WELCOME_KN},
-
-{id:'guide',lang:'en',title:'Guidelines only',when:'Just the guidelines, without the reminder.',text:GUIDE},
-
-{id:'guideKn',lang:'kn',title:'Guidelines only (Kannada)',when:'Just the guidelines, without the reminder.',text:GUIDE_KN},
-
 {id:'regConfirm',lang:'en',title:'Registration confirmation',when:'For people who submitted the registration form.',
  text:v=>`_Namaskaram🙏_
 
@@ -316,32 +308,6 @@ _Pranam_ 🙏🏼`},
  text:v=>`Namaskaram,
 Registrations for this program are now closed as we've reached the maximum number of participants.
 However, we’ll be scheduling another program very soon.`},
-
-{id:'payment',lang:'en',title:'Application & payment',when:'After someone applies (not needed if you sent the announcement).',
- text:v=>`_Namaskaram🙏_
-
-We have received your application for participating in the upcoming _*${v.name}*_ Program at ${v.city}.
-
-_Thank you for taking this step towards enriching your life with *Classical Hatha Yoga by Sadhguru Gurukulam*_🙏
-
-🗓️ *Date* : *${v.dates}*
-⏰ *Time* : *${v.time}*
-
-📍*Venue:*
-*${v.venue}*,
-${v.address}
-
-🌍 *Map Location:*
-${v.map}
-
-Please complete your registration for the program by making the payment of ₹${v.fee} towards the program participation fee using any UPI payment service to this number _*${v.upi}*_ and share with us a screenshot of the same.${v.feeNote?`
-(The program fees also includes ${v.feeNote})`:''}
-
-_After completing the payment, you will receive the Confirmation for your participation in the program_.
-
-_Look forward to having you with us!🪷_
-
-Pranam🙏`},
 ];
 
 /* ---------- defaults ---------- */
